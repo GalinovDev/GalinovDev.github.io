@@ -1814,7 +1814,7 @@ body.menu-open { overflow: hidden; }
 }
 
 @media (max-width: 640px) {
-  .island { border-radius: 12px; }
+  .island { border-radius: 999px; clip-path: inset(0 round 999px); }
   .hero-plate { min-height: 340px; padding: 20px; }
   .plate-mark { font-size: clamp(110px, 34vw, 160px); }
   .service-list { padding: 0 16px; border-radius: 12px; }
