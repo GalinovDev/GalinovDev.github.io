@@ -687,7 +687,7 @@ copyBtn.addEventListener("click", async () => {
       push('<span class="dim">живые ссылки пришлю в переписке</span>');
     },
     contact: () => {
-      push('<span class="ok">telegram:</span> <a href="https://t.me/galinov_dev" target="_blank" rel="noopener">t.me/galinov_dev</a>');
+      push('<span class="ok">telegram:</span> <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
       push('<span class="ok">почта:</span> <a href="mailto:hello@galinov.dev">hello@galinov.dev</a>');
     },
     price: () => {
