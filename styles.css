@@ -1980,3 +1980,317 @@ body.menu-open { overflow: hidden; }
 }
 
 .btn-ico { flex: 0 0 auto; display: block; }
+
+/* ---------- Volume pass 2026-12-10: крупные скругления, глубина ---------- */
+:root {
+  --radius-lg: 32px;
+  --radius-md: 26px;
+  --radius-sm: 20px;
+  --depth-1: 0 1px 0 rgba(255, 255, 255, 0.06) inset,
+             0 10px 24px -14px rgba(0, 0, 0, 0.75),
+             0 26px 60px -28px rgba(0, 0, 0, 0.85);
+  --depth-2: 0 1px 0 rgba(255, 255, 255, 0.22) inset,
+             0 -1px 0 rgba(255, 255, 255, 0.05) inset,
+             0 14px 30px -16px rgba(0, 0, 0, 0.8),
+             0 40px 90px -40px rgba(0, 0, 0, 0.9);
+}
+
+/* карточки услуг */
+.card {
+  border-radius: var(--radius-lg);
+  border-color: rgba(255, 255, 255, 0.14);
+  background:
+    radial-gradient(120% 90% at 12% -20%, rgba(255, 255, 255, 0.1), transparent 58%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.075), rgba(255, 255, 255, 0.02) 55%, rgba(255, 255, 255, 0.01)),
+    rgba(12, 12, 15, 0.62);
+  box-shadow: var(--depth-2);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease,
+              background 0.35s ease, box-shadow 0.45s ease;
+}
+.card:hover {
+  transform: translateY(-8px);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.28) inset,
+    0 22px 44px -18px rgba(0, 0, 0, 0.85),
+    0 56px 110px -46px rgba(0, 0, 0, 0.95);
+}
+
+/* шаги процесса */
+.step {
+  border-radius: var(--radius-lg);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background:
+    radial-gradient(120% 100% at 85% -10%, rgba(255, 255, 255, 0.09), transparent 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0.016)),
+    rgba(12, 12, 15, 0.55);
+  box-shadow: var(--depth-1);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+}
+.step:hover {
+  transform: translateY(-6px);
+  border-color: rgba(255, 255, 255, 0.26);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.24) inset,
+    0 18px 36px -18px rgba(0, 0, 0, 0.85),
+    0 48px 96px -44px rgba(0, 0, 0, 0.9);
+}
+.step + .step { border-left: 1px solid rgba(255, 255, 255, 0.12); }
+
+/* работы */
+.work {
+  border-radius: var(--radius-lg);
+  border-color: rgba(255, 255, 255, 0.13);
+  background:
+    linear-gradient(165deg, rgba(255, 255, 255, 0.065), rgba(255, 255, 255, 0.018)),
+    rgba(12, 12, 15, 0.55);
+  box-shadow: var(--depth-2);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.35s ease, box-shadow 0.45s ease;
+}
+.work:hover {
+  transform: translateY(-8px);
+  border-color: rgba(255, 255, 255, 0.3);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.26) inset,
+    0 24px 48px -20px rgba(0, 0, 0, 0.85),
+    0 60px 120px -50px rgba(0, 0, 0, 0.95);
+}
+.work-preview { border-radius: var(--radius-lg) var(--radius-lg) 0 0; }
+.preview-window { border-radius: 18px; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.45); }
+.work-plate { border-radius: var(--radius-sm); }
+
+/* списки услуг / работ, плашки */
+.service-list {
+  border-radius: var(--radius-lg);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 18px 44px -24px rgba(0, 0, 0, 0.8),
+    0 52px 110px -52px rgba(0, 0, 0, 0.9);
+}
+.spec {
+  border-radius: var(--radius-md);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.2) inset,
+    0 14px 32px -18px rgba(0, 0, 0, 0.8);
+}
+.quote-card {
+  border-radius: var(--radius-md);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.24) inset,
+    0 16px 36px -18px rgba(0, 0, 0, 0.8);
+}
+.terms-card {
+  border-radius: var(--radius-md);
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 16px 36px -20px rgba(0, 0, 0, 0.8);
+}
+.hero-plate {
+  border-radius: var(--radius-lg);
+  border-color: rgba(255, 255, 255, 0.18);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.3) inset,
+    0 -1px 0 rgba(255, 255, 255, 0.06) inset,
+    0 24px 48px -22px rgba(0, 0, 0, 0.8),
+    0 60px 120px -56px rgba(0, 0, 0, 0.92);
+}
+
+/* терминал и hero-окно */
+.glass-window {
+  border-radius: 36px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.34),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.06),
+    0 44px 100px -30px rgba(0, 0, 0, 0.75),
+    0 90px 160px -70px rgba(0, 0, 0, 0.9);
+}
+.statement-term {
+  border-radius: 26px;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.16),
+    0 26px 60px -28px rgba(0, 0, 0, 0.85),
+    0 70px 140px -60px rgba(0, 0, 0, 0.9);
+}
+
+/* контакты */
+.contact-card {
+  border-radius: 38px;
+  border-color: rgba(255, 255, 255, 0.2);
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.3),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.05),
+    0 30px 70px -32px rgba(0, 0, 0, 0.9),
+    0 80px 160px -70px rgba(0, 0, 0, 0.95);
+}
+
+/* кнопки, чипы, теги */
+.btn { border-radius: 999px; padding: 16px 28px; }
+.btn-light { box-shadow: 0 14px 30px -12px rgba(255, 255, 255, 0.28); }
+.btn-light:hover { box-shadow: 0 20px 42px -14px rgba(255, 255, 255, 0.34); }
+.btn-glass { box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14), 0 12px 28px -16px rgba(0, 0, 0, 0.8); }
+.quick-chip { border-radius: 999px; }
+.tags span, .stack span { border-radius: 999px; padding: 5px 10px; }
+.menu-panel { border-radius: 30px; }
+.legal-card {
+  border-radius: var(--radius-md);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 20px 44px -22px rgba(0, 0, 0, 0.8);
+}
+
+@media (max-width: 900px) {
+  .contact-card { border-radius: 30px; }
+  .glass-window { border-radius: 30px; }
+}
+
+@media (max-width: 640px) {
+  .card, .step, .work, .service-list, .hero-plate { border-radius: 24px; }
+  .contact-card { border-radius: 26px; }
+  .statement-term { border-radius: 22px; }
+  .spec, .quote-card, .terms-card, .legal-card { border-radius: 22px; }
+  .work-preview { border-radius: 24px 24px 0 0; }
+  .menu-panel { border-radius: 24px; }
+}
+
+/* ---------- Volume pass 2: строки-списки превращаем в объёмные карточки ---------- */
+.service-list,
+.works-list {
+  padding: 0;
+  border: 0;
+  background: none;
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+  box-shadow: none;
+  display: grid;
+  gap: 14px;
+}
+
+.service-row {
+  padding: 28px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(120% 100% at 88% -10%, rgba(255, 255, 255, 0.075), transparent 58%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.055), rgba(255, 255, 255, 0.015)),
+    rgba(12, 12, 15, 0.55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 2px 0 rgba(0, 0, 0, 0.3),
+    0 16px 34px -20px rgba(0, 0, 0, 0.8);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+}
+.service-row:last-child { border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+.service-row:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.26) inset,
+    0 20px 40px -20px rgba(0, 0, 0, 0.85),
+    0 48px 90px -46px rgba(0, 0, 0, 0.9);
+}
+
+.work-row {
+  padding: 26px 30px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: var(--radius-lg);
+  background:
+    radial-gradient(110% 100% at 12% -20%, rgba(255, 255, 255, 0.07), transparent 60%),
+    linear-gradient(165deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.014)),
+    rgba(12, 12, 15, 0.55);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.18) inset,
+    0 2px 0 rgba(0, 0, 0, 0.3),
+    0 16px 34px -20px rgba(0, 0, 0, 0.8);
+  transition: transform 0.4s cubic-bezier(0.2, 0.8, 0.2, 1), border-color 0.3s ease, box-shadow 0.4s ease;
+}
+.work-row:hover {
+  transform: translateY(-4px);
+  border-color: rgba(255, 255, 255, 0.24);
+  box-shadow:
+    0 1px 0 rgba(255, 255, 255, 0.26) inset,
+    0 20px 40px -20px rgba(0, 0, 0, 0.85),
+    0 48px 90px -46px rgba(0, 0, 0, 0.9);
+}
+
+/* сброс «плоских» правил из адаптивных медиа */
+.step,
+.step + .step,
+.step:nth-child(3),
+.step:nth-child(4),
+.step:last-child {
+  padding: 26px 24px;
+  border: 1px solid rgba(255, 255, 255, 0.12) !important;
+  border-radius: var(--radius-lg);
+}
+@media (max-width: 1080px) {
+  .step, .step + .step, .step:nth-child(3), .step:nth-child(4) {
+    padding: 26px 24px;
+    border-left: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-top: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: var(--radius-lg);
+  }
+}
+@media (max-width: 640px) {
+  .service-row, .work-row { padding: 22px 20px; border-radius: 24px; }
+  .service-list, .works-list { gap: 12px; }
+  .step, .step + .step {
+    padding: 22px 20px;
+    border: 1px solid rgba(255, 255, 255, 0.12) !important;
+    border-radius: 24px;
+  }
+  .work-plate { border-radius: 20px; box-shadow: 0 1px 0 rgba(255,255,255,0.16) inset, 0 14px 28px -16px rgba(0,0,0,0.8); }
+}
+
+/* ---------- Volume pass 3: плотные подложки, ASCII-шум не просвечивает ---------- */
+.service-row,
+.work-row {
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  background:
+    radial-gradient(120% 100% at 88% -15%, rgba(255, 255, 255, 0.075), transparent 58%),
+    linear-gradient(165deg, rgba(28, 29, 33, 0.92), rgba(14, 14, 17, 0.94));
+}
+.card {
+  backdrop-filter: blur(26px) saturate(150%);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  background:
+    radial-gradient(120% 90% at 12% -20%, rgba(255, 255, 255, 0.09), transparent 58%),
+    linear-gradient(165deg, rgba(28, 29, 33, 0.9), rgba(14, 14, 17, 0.92));
+}
+.step {
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  background:
+    radial-gradient(120% 100% at 85% -10%, rgba(255, 255, 255, 0.08), transparent 60%),
+    linear-gradient(165deg, rgba(26, 27, 31, 0.9), rgba(13, 13, 16, 0.92));
+}
+.work {
+  backdrop-filter: blur(22px) saturate(145%);
+  -webkit-backdrop-filter: blur(22px) saturate(145%);
+}
+.terms-card,
+.spec,
+.quote-card {
+  backdrop-filter: blur(24px) saturate(145%);
+  -webkit-backdrop-filter: blur(24px) saturate(145%);
+  background:
+    linear-gradient(165deg, rgba(28, 29, 33, 0.9), rgba(14, 14, 17, 0.92));
+}
+.work-plate {
+  background:
+    linear-gradient(160deg, rgba(30, 31, 35, 0.9), rgba(15, 15, 18, 0.94));
+}
+.hero-plate {
+  background:
+    linear-gradient(155deg, rgba(30, 31, 36, 0.9), rgba(16, 16, 19, 0.93)),
+    rgba(10, 10, 12, 0.9);
+}
+.tags span, .stack span {
+  background: rgba(20, 21, 24, 0.85);
+  border-color: rgba(255, 255, 255, 0.16);
+  color: rgba(255, 255, 255, 0.72);
+}

@@ -82,18 +82,17 @@ const updateClock = () => {
 updateClock();
 window.setInterval(updateClock, 30000);
 
-/* quick copy chip in menu */
-const quickCopy = document.getElementById("quickCopy");
-if (quickCopy) {
-  quickCopy.addEventListener("click", async () => {
-    const email = quickCopy.dataset.email;
+/* copy telegram handle */
+const copyHandle = document.getElementById("copyHandle");
+if (copyHandle) {
+  copyHandle.addEventListener("click", async () => {
+    const handle = copyHandle.dataset.handle || "@GalinovDev";
     try {
-      await navigator.clipboard.writeText(email);
-      const prev = quickCopy.textContent;
-      quickCopy.textContent = "скопировано ✓";
-      window.setTimeout(() => { quickCopy.textContent = prev; }, 1600);
+      await navigator.clipboard.writeText(handle);
+      copyHandle.textContent = "ник скопирован ✓";
+      window.setTimeout(() => { copyHandle.textContent = "скопировать " + handle; }, 1900);
     } catch {
-      window.location.href = `mailto:${email}`;
+      window.open("https://t.me/GalinovDev", "_blank", "noopener");
     }
   });
 }
@@ -333,23 +332,6 @@ if (quickCopy) {
 
   document.querySelectorAll("canvas[data-ascii]").forEach(init);
 })();
-
-/* copy email */
-const copyBtn = document.getElementById("copyEmail");
-copyBtn.addEventListener("click", async () => {
-  const email = copyBtn.dataset.email;
-  try {
-    await navigator.clipboard.writeText(email);
-    copyBtn.classList.add("copied");
-    copyBtn.textContent = "почта скопирована";
-    window.setTimeout(() => {
-      copyBtn.classList.remove("copied");
-      copyBtn.textContent = "скопировать почту";
-    }, 2000);
-  } catch {
-    window.location.href = `mailto:${email}`;
-  }
-});
 
 (() => {
   const canvas = document.getElementById("dataField");
@@ -688,7 +670,7 @@ copyBtn.addEventListener("click", async () => {
     },
     contact: () => {
       push('<span class="ok">telegram:</span> <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
-      push('<span class="ok">почта:</span> <a href="mailto:hello@galinov.dev">hello@galinov.dev</a>');
+      push('<span class="dim">пишите в личку, отвечу в течение дня</span>');
     },
     price: () => {
       push('<span class="out">цена зависит от задачи. Точную смету дам после 20 минут разговора.</span>');
