@@ -1808,61 +1808,6 @@ body.menu-open { overflow: hidden; }
 .legal-card a { color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .legal-foot { margin-top: 34px; font-size: 9.5px; letter-spacing: 0.05em; color: var(--muted); }
 
-/* ---------- страница кейса ---------- */
-.case-facts {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 1px;
-  margin: 0 0 20px;
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  border-radius: 12px;
-  background: rgba(255, 255, 255, 0.1);
-  overflow: hidden;
-}
-.case-facts > div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 14px 16px;
-  background: rgba(10, 10, 12, 0.72);
-}
-.case-facts span {
-  font-size: 8.5px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: rgba(255, 255, 255, 0.42);
-}
-.case-facts b {
-  font-family: var(--font-head);
-  font-size: 12.5px;
-  font-weight: 500;
-  line-height: 1.45;
-  color: #fff;
-}
-.case-facts a { color: var(--accent); text-decoration: none; }
-.case-facts a:hover { text-decoration: underline; text-underline-offset: 3px; }
-
-.case-card .case-lead {
-  font-size: 15.5px;
-  line-height: 1.7;
-  color: var(--text);
-}
-.case-card strong { color: #fff; font-weight: 600; }
-.case-card h2::before {
-  content: "> ";
-  color: var(--accent);
-}
-.case-card .case-foot {
-  margin-top: 26px;
-  padding-top: 18px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
-  font-size: 13.5px;
-}
-
-@media (max-width: 640px) {
-  .case-facts { grid-template-columns: 1fr; }
-}
-
 @media (max-width: 1080px) {
   .service-row { grid-template-columns: 44px minmax(0, 1fr) minmax(180px, 0.45fr); gap: 20px; }
   .work-row { grid-template-columns: 40px minmax(0, 1fr) 260px; gap: 20px; }

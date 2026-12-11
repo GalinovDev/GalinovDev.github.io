@@ -665,7 +665,8 @@ if (copyHandle) {
     projects: () => {
       push('<span class="out">Dagalin.org — справочник по судам РФ: карточки судов, поиск по подсудности, калькулятор сроков, образцы и статьи (Drupal 11)</span>');
       push('<a class="out" href="https://dagalin.org" target="_blank" rel="noopener">dagalin.org</a>');
-      push('<span class="dim">остальное в работе</span>');
+      push('<span class="dim">как я его веду — рассказываю в telegram</span>');
+      push('<a class="out" href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
     },
     contact: () => {
       push('<span class="ok">telegram:</span> <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
