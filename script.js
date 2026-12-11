@@ -663,10 +663,9 @@ if (copyHandle) {
     skills: () => push('<span class="out">html, css, javascript, react, node.js, python, figma, wordpress, git</span>'),
     stack: () => push('<span class="out">html, css, javascript, react, node.js, python, figma, wordpress, git</span>'),
     projects: () => {
-      push('<span class="out">01 Nordline — страница студии ремонта (концепт)</span>');
-      push('<span class="out">02 курс по фотографии — лендинг с оплатой (концепт)</span>');
-      push('<span class="out">03 Furnit — каталог мебели (концепт)</span>');
-      push('<span class="dim">живые ссылки пришлю в переписке</span>');
+      push('<span class="out">Dagalin.org — справочник по судам РФ: карточки судов, поиск по подсудности, калькулятор сроков, образцы и статьи (Drupal 11)</span>');
+      push('<a class="out" href="https://dagalin.org" target="_blank" rel="noopener">dagalin.org</a>');
+      push('<span class="dim">остальное в работе</span>');
     },
     contact: () => {
       push('<span class="ok">telegram:</span> <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
