@@ -665,14 +665,15 @@ if (copyHandle) {
         return;
       }
       const idx = lines.push("") - 1;
+      const plain = item.safePlain;
       let i = 0;
       const step = () => {
         i += 1;
-        lines[idx] = item.safePlain === item.html
-          ? esc(item.safePlain.slice(0, i))
-          : item.html.slice(0, i);
+        // печатаем по видимому тексту и только в конце подставляем разметку,
+        // иначе обрезка HTML по длине строки рвёт слово и теги
+        lines[idx] = i < plain.length ? esc(plain.slice(0, i)) : item.html;
         render();
-        if (i < item.safePlain.length) {
+        if (i < plain.length) {
           window.setTimeout(step, 14);
         } else {
           window.setTimeout(next, 120);
