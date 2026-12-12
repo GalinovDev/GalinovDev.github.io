@@ -6,7 +6,22 @@ const menuToggle = document.getElementById("menuToggle");
 const menuClose = document.getElementById("menuClose");
 const islandHome = document.querySelector(".island-home");
 
-const onScroll = () => header.classList.toggle("scrolled", window.scrollY > 24);
+/* скролл: сначала читаем позицию, потом пишем класс — иначе браузер
+   пересчитывает layout между чтением и записью (forced reflow) */
+let scrollRaf = 0;
+let headerScrolled = null;
+const applyScroll = () => {
+  scrollRaf = 0;
+  const on = window.scrollY > 24;
+  if (on !== headerScrolled) {
+    headerScrolled = on;
+    header.classList.toggle("scrolled", on);
+  }
+};
+const onScroll = () => {
+  if (scrollRaf) return;
+  scrollRaf = requestAnimationFrame(applyScroll);
+};
 onScroll();
 window.addEventListener("scroll", onScroll, { passive: true });
 
@@ -423,8 +438,8 @@ if (copyHandle) {
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    w = window.innerWidth;
-    h = window.innerHeight;
+    w = canvas.clientWidth || window.innerWidth;
+    h = canvas.clientHeight || window.innerHeight;
     canvas.width = Math.round(w * dpr);
     canvas.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -450,24 +465,23 @@ if (copyHandle) {
 
   resize();
 
+  // ресайз через rAF: один пересчёт на кадр, без лавины layout-чтений
+  let resizeRaf = 0;
+  const queueResize = () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      resize();
+    });
+  };
+
   if (reduceMotion) {
-    window.addEventListener("resize", resize);
+    window.addEventListener("resize", queueResize, { passive: true });
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => draw(0));
     return;
   }
 
-  let resizeRaf = 0;
-  window.addEventListener(
-    "resize",
-    () => {
-      if (resizeRaf) cancelAnimationFrame(resizeRaf);
-      resizeRaf = requestAnimationFrame(() => {
-        resizeRaf = 0;
-        resize();
-      });
-    },
-    { passive: true }
-  );
+  window.addEventListener("resize", queueResize, { passive: true });
 
   document.addEventListener("visibilitychange", () => {
     if (document.hidden) {
@@ -489,18 +503,25 @@ if (copyHandle) {
   const lines = document.querySelectorAll(".st-line");
   if (!lines.length) return;
   const fit = () => {
+    // сначала сбрасываем размеры и снимаем геометрию одним проходом,
+    // потом пишем стили — так браузер не пересчитывает layout на каждой строке
+    const jobs = [];
     lines.forEach((line) => {
       const cmd = line.querySelector(".st-cmd");
       if (!cmd) return;
       line.style.fontSize = "";
       const caret = line.querySelector(".st-caret");
-      const avail = line.clientWidth - (caret ? caret.offsetWidth + 8 : 0);
-      const w = cmd.getBoundingClientRect().width;
-      if (w > avail && w > 0) {
+      const caretW = caret ? caret.offsetWidth + 8 : 0;
+      const avail = line.clientWidth - caretW;
+      const box = cmd.getBoundingClientRect();
+      if (box.width > avail && box.width > 0) {
         const cur = parseFloat(getComputedStyle(line).fontSize);
-        if (cur > 0) line.style.fontSize = Math.max(11, Math.floor(cur * (avail / w) * 0.97)) + "px";
+        if (cur > 0) {
+          jobs.push([line, Math.max(11, Math.floor(cur * (avail / box.width) * 0.97))]);
+        }
       }
     });
+    jobs.forEach(([line, size]) => { line.style.fontSize = size + "px"; });
   };
   let raf = 0;
   window.addEventListener("resize", () => {
@@ -574,17 +595,27 @@ if (copyHandle) {
   }
 })();
 
-/* scroll progress */
+/* scroll progress: высоту документа читаем только при resize/load, не на каждый скролл */
 (() => {
   const bar = document.querySelector(".scroll-progress");
   if (!bar) return;
-  const set = () => {
-    const max = document.documentElement.scrollHeight - window.innerHeight;
-    bar.style.width = (max > 0 ? (window.scrollY / max) * 100 : 0) + "%";
+  let max = 0;
+  let raf = 0;
+  const measure = () => {
+    max = document.documentElement.scrollHeight - window.innerHeight;
   };
-  window.addEventListener("scroll", set, { passive: true });
-  window.addEventListener("resize", set);
-  set();
+  const paint = () => {
+    raf = 0;
+    bar.style.width = (max > 0 ? Math.min(window.scrollY / max, 1) * 100 : 0) + "%";
+  };
+  window.addEventListener("scroll", () => {
+    if (raf) return;
+    raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  window.addEventListener("resize", () => { measure(); paint(); }, { passive: true });
+  window.addEventListener("load", () => { measure(); paint(); });
+  measure();
+  paint();
 })();
 
 /* interactive terminal */
@@ -608,7 +639,8 @@ if (copyHandle) {
     body.innerHTML = lines
       .map((l) => `<div class="term-line">${l}</div>`)
       .join('<div class="term-line">&nbsp;</div>');
-    body.scrollTop = body.scrollHeight;
+    // пишем в свой скролл-контейнер в конце кадра: не ломаем текущий layout
+    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
   };
 
   const push = (html) => {
