@@ -618,158 +618,188 @@ if (copyHandle) {
   paint();
 })();
 
-/* interactive terminal */
+/* ---------- ASCII-анимация: вращающийся тор ---------- */
 (() => {
-  const form = document.getElementById("termForm");
-  const input = document.getElementById("termInput");
-  const body = document.getElementById("termBody");
-  if (!form || !input || !body) return;
+  const stage = document.getElementById("asciiStage");
+  const cycleEl = document.getElementById("asciiCycle");
+  if (!stage) return;
 
-  const lines = [];
-  let typing = false;
-  const queue = [];
+  const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  const esc = (s) => {
-    const d = document.createElement("div");
-    d.textContent = s;
-    return d.innerHTML;
+  // Канонический рендер тора (как в donut.c): R1 — труба, R2 — кольцо.
+  // Угол по кольцу — j, по трубе — i.
+  const RAMP = ".,-~:;=!*#$@";    // 11 уровней яркости
+  const R1 = 1;
+  const R2 = 2;
+  const K2 = 5;                   // «расстояние до камеры»
+
+  const J_STEP = 0.085;           // шаг по кольцу
+  const I_STEP = 0.03;            // шаг по трубе
+
+  let A = 0.6;                    // наклон: при таком значении видно отверстие
+  let B = 0.4;                    // поворот
+  let raf = 0;
+  let last = 0;
+  let cols = 40;
+  let rows = 22;
+  let visible = true;
+
+  const grid = () => {
+    const cs = getComputedStyle(stage);
+    const fs = parseFloat(cs.fontSize) || 10;
+    const lh = parseFloat(cs.lineHeight) || fs;
+    // JetBrains Mono: глиф ровно 0.6em
+    cols = Math.max(24, Math.floor(stage.clientWidth / (fs * 0.6)));
+    rows = Math.max(12, Math.floor(stage.clientHeight / lh));
   };
 
   const render = () => {
-    body.innerHTML = lines
-      .map((l) => `<div class="term-line">${l}</div>`)
-      .join('<div class="term-line">&nbsp;</div>');
-    // пишем в свой скролл-контейнер в конце кадра: не ломаем текущий layout
-    requestAnimationFrame(() => { body.scrollTop = body.scrollHeight; });
-  };
+    const cs = getComputedStyle(stage);
+    const fsPx = parseFloat(cs.fontSize) || 10;
+    const lhPx = parseFloat(cs.lineHeight) || fsPx;
+    // глиф уже строки → при переводе в символы X «растягиваем»
+    const aspect = (fsPx * 0.6) / lhPx;
 
-  const push = (html) => {
-    lines.push(html);
-    if (!typing) render();
-  };
+    const cosA = Math.cos(A);
+    const sinA = Math.sin(A);
+    const cosB = Math.cos(B);
+    const sinB = Math.sin(B);
 
-  const typeOut = (html, plain) => {
-    const safePlain = plain || html;
-    if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-      push(html);
-      return;
-    }
-    queue.push({ html, safePlain });
-    if (typing) return;
-    typing = true;
-    const next = () => {
-      const item = queue.shift();
-      if (!item) {
-        typing = false;
-        render();
-        return;
+    const pts = [];
+
+    for (let j = 0; j < 6.28318; j += J_STEP) {
+      const ct = Math.cos(j);
+      const st = Math.sin(j);
+      const ring = R2 + R1 * ct;
+
+      for (let i = 0; i < 6.28318; i += I_STEP) {
+        const sp = Math.sin(i);
+        const cp = Math.cos(i);
+
+        const depth = 1 / (sp * ring * sinA + st * cosA + K2);
+        const t = sp * ring * cosA - st * sinA;
+
+        const x = depth * (cp * ring * cosB - t * sinB);
+        const y = depth * (cp * ring * sinB + t * cosB);
+
+        // нормаль в диапазоне -1..1 → растягиваем на всю шкалу символов
+        const n = (st * sinA - sp * ct * cosA) * cosB - sp * ct * sinA - st * cosA - cp * ct * sinB;
+        // гамма: основная масса символов тусклая, яркие — только блики
+        let f = Math.max(0, Math.min(1, n * 0.5 + 0.5));
+        f = Math.pow(f, 2.4);
+        const lum = Math.round(f * (RAMP.length - 1));
+
+        pts.push([x, y, depth, lum]);
       }
-      const idx = lines.push("") - 1;
-      const plain = item.safePlain;
-      let i = 0;
-      const step = () => {
-        i += 1;
-        // печатаем по видимому тексту и только в конце подставляем разметку,
-        // иначе обрезка HTML по длине строки рвёт слово и теги
-        lines[idx] = i < plain.length ? esc(plain.slice(0, i)) : item.html;
-        render();
-        if (i < plain.length) {
-          window.setTimeout(step, 14);
-        } else {
-          window.setTimeout(next, 120);
-        }
-      };
-      step();
-    };
-    next();
-  };
+    }
 
-  const cmd = (text) => push(`<span class="dim">❯</span> <span class="cmd">${esc(text)}</span>`);
-
-  const OUT = {
-    help: () => {
-      push('<span class="out">команды:</span>');
-      push('<span class="out">about, skills, stack, projects, contact, price, process, time, clear</span>');
-      push('<span class="dim">или спроси что угодно, я отвечу ссылками и фактами</span>');
-    },
-    about: () => typeOut('<span class="ok">Даниил, 17 лет. Веб-разработка с 14, 3+ года практики.</span>', "Даниил, 17 лет. Веб-разработка с 14, 3+ года практики."),
-    skills: () => push('<span class="out">html, css, javascript, react, node.js, python, figma, wordpress, git</span>'),
-    stack: () => push('<span class="out">html, css, javascript, react, node.js, python, figma, wordpress, git</span>'),
-    projects: () => {
-      push('<span class="out">Dagalin.org — справочник по судам РФ: карточки судов, поиск по подсудности, калькулятор сроков, образцы и статьи (Drupal 11)</span>');
-      push('<a class="out" href="https://dagalin.org" target="_blank" rel="noopener">dagalin.org</a>');
-      push('<span class="dim">как я его веду — рассказываю в telegram</span>');
-      push('<a class="out" href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
-    },
-    contact: () => {
-      push('<span class="ok">telegram:</span> <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">t.me/GalinovDev</a>');
-      push('<span class="dim">пишите в личку, отвечу в течение дня</span>');
-    },
-    price: () => {
-      push('<span class="out">цена зависит от задачи. Точную смету дам после 20 минут разговора.</span>');
-      push('<span class="out">лендинг от 30 000 ₽, корпоративный от 60 000 ₽, магазин от 90 000 ₽.</span>');
-      push('<span class="dim">срок: лендинг от 7 дней, магазин от 3 недель</span>');
-    },
-    process: () => {
-      push('<span class="out">01 знакомство → 02 прототип и дизайн → 03 разработка → 04 запуск</span>');
-      push('<span class="dim">связь напрямую, без менеджеров</span>');
-    },
-    time: () => push(`<span class="ok">сейчас ${new Date().toLocaleTimeString("ru-RU")}</span>`),
-    clear: () => { lines.length = 0; render(); },
-  };
-
-  const FALLBACK = [
-    { re: /привет|hello|hi/i, out: () => typeOut('<span class="ok">Привет. Чем занят — сайт, приложение или вопрос?</span>', "Привет. Чем занят — сайт, приложение или вопрос?") },
-    { re: /скольк|цен|стоим|price/i, out: OUT.price },
-    { re: /контакт|связ|тг|telegram|почт|mail/i, out: OUT.contact },
-    { re: /срок|быстр|времени/i, out: () => push('<span class="out">лендинг от 7 дней. Точный срок после обсуждения задачи.</span>') },
-    { re: /возраст|лет|сколько тебе/i, out: () => typeOut('<span class="ok">17. Код с 14. Опыт важнее цифры.</span>', "17. Код с 14. Опыт важнее цифры.") },
-    { re: /работ|проект|кейс|portfolio/i, out: OUT.projects },
-    { re: /стек|технолог|инструмент/i, out: OUT.stack },
-    { re: /кто ты|о себе|about/i, out: OUT.about },
-    { re: /спасиб|thanks/i, out: () => push('<span class="ok">обращайся.</span>') },
-  ];
-
-  const run = (raw) => {
-    const text = raw.trim();
-    if (!text) return;
-    cmd(text);
-    const key = text.toLowerCase().replace(/\/$/, "").trim();
-    if (OUT[key]) {
-      OUT[key]();
+    if (!pts.length) {
+      stage.textContent = "";
       return;
     }
-    const hit = FALLBACK.find((f) => f.re.test(text));
-    if (hit) {
-      hit.out();
-      return;
+
+    // границы в координатах «символы/строки»
+    let minX = Infinity;
+    let maxX = -Infinity;
+    let minY = Infinity;
+    let maxY = -Infinity;
+    for (let i = 0; i < pts.length; i += 1) {
+      const px = pts[i][0];
+      const py = pts[i][1];
+      if (px < minX) minX = px;
+      if (px > maxX) maxX = px;
+      if (py < minY) minY = py;
+      if (py > maxY) maxY = py;
     }
-    push('<span class="dim">не понял команду. Список: <span class="ok">help</span>. Или напиши словами — понял смысл.</span>');
+
+    const spanX = Math.max(maxX - minX, 1e-6);
+    const spanY = Math.max(maxY - minY, 1e-6);
+    const scale = Math.min((cols * 0.92) / spanX, (rows * 0.92) / (spanY * aspect));
+
+    const midX = (minX + maxX) / 2;
+    const midY = (minY + maxY) / 2;
+
+    const out = new Array(cols * rows).fill(" ");
+    const zBuf = new Float32Array(cols * rows).fill(0);
+
+    for (let i = 0; i < pts.length; i += 1) {
+      const p = pts[i];
+      const sx = Math.round(cols / 2 + (p[0] - midX) * scale);
+      // по Y домножаем на aspect, потому что строка выше, чем символ шириной
+      const sy = Math.round(rows / 2 + (p[1] - midY) * scale * aspect);
+
+      if (sx < 0 || sx >= cols || sy < 0 || sy >= rows) continue;
+
+      const o = sx + cols * sy;
+      if (p[2] <= zBuf[o]) continue;
+      zBuf[o] = p[2];
+      out[o] = RAMP[Math.round(p[3])];
+    }
+
+    let html = "";
+    for (let r = 0; r < rows; r += 1) {
+      const line = out.slice(r * cols, (r + 1) * cols).join("");
+      // сначала срезаем хвостовые пробелы, потом добавляем разметку:
+      // иначе обрезка сносит закрывающий тег и зелёным становится вся строка
+      html += (line.replace(/\s+$/, "") || "") + "\n";
+    }
+    stage.innerHTML = html;
   };
 
-  const flushTyping = () => {
-    if (!typing) return;
-    queue.length = 0;
-    typing = false;
-    render();
+  const tick = (now) => {
+    if (!last) last = now;
+    if (visible && now - last >= 41) {
+      last = now;
+      B += 0.028;
+      // наклон плавно «дышит» около 0.6 — тор не встаёт в профиль
+      A = 0.6 + Math.sin(B * 0.7) * 0.16;
+      render();
+    }
+    raf = requestAnimationFrame(tick);
   };
 
-  form.addEventListener("submit", (e) => {
-    e.preventDefault();
-    flushTyping();
-    const val = input.value;
-    input.value = "";
-    run(val);
-  });
+  let resizeRaf = 0;
+  const remeasure = () => {
+    if (resizeRaf) cancelAnimationFrame(resizeRaf);
+    resizeRaf = requestAnimationFrame(() => {
+      resizeRaf = 0;
+      grid();
+      render();
+    });
+  };
 
-  input.addEventListener("keydown", (e) => {
-    if (e.key === "Enter" && !input.value.trim()) {
-      e.preventDefault();
-      push('<span class="dim">пустая строка. Попробуй <span class="ok">help</span>.</span>');
+  grid();
+  render();
+  window.addEventListener("resize", remeasure, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+
+  if (reduce) return;
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { visible = e.isIntersecting; });
+    }, { threshold: 0.05 });
+    io.observe(stage);
+  }
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf) {
+      last = 0;
+      raf = requestAnimationFrame(tick);
     }
   });
 
-  /* welcome sequence */
-  typeOut('<span class="dim">// портфолио Даниила Галинова. Консоль живая, попробуйте.</span>', "// портфолио Даниила Галинова. Консоль живая, попробуйте.");
-  typeOut('<span class="ok">введите команду. Список — <span class="cmd">help</span></span>', "введите команду. Список — help");
+  raf = requestAnimationFrame(tick);
+
+  if (cycleEl) {
+    const steps = ["design → code → launch", "макет → вёрстка → запуск", "идея → прототип → продакшн"];
+    let k = 0;
+    window.setInterval(() => {
+      k = (k + 1) % steps.length;
+      cycleEl.textContent = steps[k];
+    }, 3600);
+  }
 })();

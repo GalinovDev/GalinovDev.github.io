@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230b0b0d'/%3E%3Ccircle cx='32' cy='32' r='14' fill='none' stroke='%23ffffff' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='3' fill='%23ffffff'/%3E%3C/svg%3E" />
   <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggOxSuXd.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261212a" />
+  <link rel="stylesheet" href="styles.css?v=20261212b" />
   <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
   <script type="application/ld+json">
   {
@@ -103,18 +103,16 @@
         </div>
 
         <div class="hero-art reveal">
-          <div class="terminal" id="terminal">
-            <div class="term-head mono">
-              <span>~/portfolio</span>
-              <span class="term-hint">интерактивная консоль</span>
+          <div class="ascii-panel" id="asciiArt" role="img" aria-label="Живая ASCII-анимация: вращающийся каркас, символы меняются по яркости. Декоративный элемент.">
+            <div class="ascii-head mono">
+              <span>~/live-render</span>
+              <span class="ascii-hint">ascii / 3d</span>
             </div>
-            <div class="term-body mono" id="termBody" aria-live="polite">
-              <noscript><div class="term-noscript mono">JavaScript отключён — консоль недоступна. Контакты внизу страницы.</div></noscript>
+            <pre class="ascii-stage mono" id="asciiStage" aria-hidden="true"></pre>
+            <div class="ascii-foot mono" aria-hidden="true">
+              <span class="ascii-cycle" id="asciiCycle">design → code → launch</span>
+              <span class="ascii-fps">~24 fps</span>
             </div>
-            <form class="term-input mono" id="termForm" autocomplete="off">
-              <span class="term-prompt" aria-hidden="true">❯</span>
-              <input id="termInput" type="text" spellcheck="false" aria-label="Команда консоли" placeholder="help" />
-            </form>
           </div>
         </div>
       </div>
@@ -333,6 +331,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261212b"></script>
+  <script src="script.js?v=20261212c"></script>
 </body>
 </html>
