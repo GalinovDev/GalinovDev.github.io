@@ -883,12 +883,7 @@ h1, h2, h3 {
 .section-head h2 em,
 .about-copy h2 em,
 .contact-copy h2 em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.12em;
-  line-height: 0.85;
-  letter-spacing: -0.02em;
+  font-style: normal;
   color: var(--blue-soft);
 }
 
@@ -1072,13 +1067,8 @@ h1, h2, h3 {
 }
 
 .manifesto-text em {
-  font-family: var(--font-serif);
-  font-style: italic;
-  font-weight: 600;
-  font-size: 1.15em;
-  line-height: 0.85;
-  letter-spacing: -0.02em;
-  color: #2a2416;
+  font-style: normal;
+  color: rgba(12, 11, 14, 0.55);
 }
 
 .manifesto-foot {
