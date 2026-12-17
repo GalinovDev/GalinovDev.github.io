@@ -821,8 +821,8 @@ h1, h2, h3 {
   font-size: clamp(110px, 16vw, 220px);
   line-height: 1;
   letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(216, 199, 174, 0.26);
+  color: rgba(216, 199, 174, 0.1);
+  -webkit-text-stroke: 0;
   pointer-events: none;
   user-select: none;
 }
@@ -1052,8 +1052,8 @@ h1, h2, h3 {
   font-size: clamp(120px, 24vw, 340px);
   line-height: 0.8;
   letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px rgba(244, 242, 252, 0.07);
+  color: rgba(243, 239, 232, 0.035);
+  -webkit-text-stroke: 0;
   pointer-events: none;
   user-select: none;
   white-space: nowrap;
@@ -1447,20 +1447,19 @@ h1, h2, h3 {
   font-size: clamp(30px, 8.6vw, 140px);
   line-height: 1;
   letter-spacing: -0.06em;
-  color: transparent;
-  -webkit-text-stroke: 1.5px var(--line-strong);
+  color: var(--surface-2);
+  -webkit-text-stroke: 0;
   white-space: nowrap;
   user-select: none;
   transition: color 0.3s ease;
 }
 
 .footer-mega span {
-  color: var(--blue);
-  -webkit-text-stroke: 0;
+  color: var(--beige);
 }
 
 .site-footer:hover .footer-mega {
-  color: var(--surface-2);
+  color: var(--line-strong);
 }
 
 .footer-inner {
