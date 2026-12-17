@@ -4,16 +4,17 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>galinov_dev_ · сайты на заказ</title>
-  <meta name="description" content="Разработка сайтов под заказ: лендинги, корпоративные сайты, интернет-магазины и веб-приложения. Дизайн, код и запуск." />
+  <meta name="description" content="Разработка сайтов под заказ: лендинги, корпоративные сайты, интернет-магазины и веб-приложения. Дизайн, код и запуск в одних руках." />
   <meta property="og:title" content="galinov_dev_ · сайты на заказ" />
   <meta property="og:description" content="Лендинги, корпоративные сайты, интернет-магазины и веб-приложения. Дизайн, вёрстка, запуск." />
   <meta property="og:type" content="website" />
   <meta name="theme-color" content="#0c0b0e" />
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23d8c7ae'/%3E%3Crect x='14' y='26' width='36' height='12' fill='%23090914'/%3E%3C/svg%3E" />
-  <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggOxSuXd.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href="fonts/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261218e" />
-  <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
+  <link rel="preload" href="fonts/cormorant-garamond-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/cormorant-garamond-italic-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="preload" href="fonts/inter-tight-normal-cyrillic.woff2" as="font" type="font/woff2" crossorigin />
+  <link rel="stylesheet" href="styles.css?v=20261218r" />
+  <noscript><style>.reveal,.line>span,.split .w{opacity:1!important;transform:none!important}</style></noscript>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -27,29 +28,33 @@
 <body>
   <noscript>
     <div class="container noscript-note">
-      <strong>JavaScript отключён</strong>
-      Текст, услуги и контакты доступны, но меню и часть интерактива работать не будут.
-      Связаться: <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">telegram — @GalinovDev</a>.
+      <strong>JavaScript отключён.</strong>
+      Текст, услуги и контакты доступны, интерактив работать не будет.
+      Связаться: <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">telegram @GalinovDev</a>.
     </div>
   </noscript>
 
+  <div class="grain" aria-hidden="true"></div>
+  <div class="spotlight" aria-hidden="true"></div>
   <div class="scroll-progress" aria-hidden="true"></div>
+  <div class="cursor" aria-hidden="true"><span class="cursor-dot"></span><span class="cursor-ring"></span></div>
 
   <header class="site-header" id="header">
     <div class="container header-inner">
-      <a class="brand" href="#top" aria-label="galinov_dev, на главную">
-        <span class="brand-text">galinov_dev</span><span class="brand-caret" aria-hidden="true"></span>
+      <a class="brand mono" href="#top" aria-label="galinov_dev, на главную">
+        galinov_dev<span class="brand-caret" aria-hidden="true">_</span>
       </a>
       <nav class="header-nav" aria-label="Основная навигация">
-        <a href="#services">услуги</a>
-        <a href="#process">процесс</a>
-        <a href="#works">работы</a>
-        <a href="#about">обо мне</a>
+        <a href="#services"><span>услуги</span></a>
+        <a href="#process"><span>процесс</span></a>
+        <a href="#works"><span>работы</span></a>
+        <a href="#about"><span>обо мне</span></a>
       </nav>
       <div class="header-actions">
-        <a class="header-tg" href="https://t.me/GalinovDev" target="_blank" rel="noopener">написать в telegram</a>
+        <a class="header-tg" href="https://t.me/GalinovDev" target="_blank" rel="noopener" data-magnetic>
+          <i class="dot" aria-hidden="true"></i>написать
+        </a>
         <button class="menu-toggle" id="menuToggle" aria-label="Открыть меню" aria-expanded="false" aria-controls="menu">
-          <span>меню</span>
           <span class="menu-toggle-icon" aria-hidden="true"><i></i><i></i></span>
         </button>
       </div>
@@ -57,266 +62,257 @@
   </header>
 
   <div class="menu" id="menu" aria-hidden="true">
-    <div class="menu-backdrop" data-close></div>
     <div class="menu-panel" role="dialog" aria-modal="true" aria-label="Навигация">
-      <div class="menu-top">
-        <span class="menu-brand">galinov_dev_</span>
-        <button class="menu-close" id="menuClose" type="button">закрыть ✕</button>
-      </div>
       <nav class="menu-nav">
-        <a class="menu-link" href="#services"><span class="mono">01</span><span>услуги</span></a>
-        <a class="menu-link" href="#process"><span class="mono">02</span><span>процесс</span></a>
-        <a class="menu-link" href="#works"><span class="mono">03</span><span>работы</span></a>
-        <a class="menu-link" href="#about"><span class="mono">04</span><span>обо мне</span></a>
-        <a class="menu-link" href="#contacts"><span class="mono">05</span><span>контакты</span></a>
+        <a class="menu-link" href="#services"><span class="mono">01</span><span class="menu-word">услуги</span></a>
+        <a class="menu-link" href="#process"><span class="mono">02</span><span class="menu-word">процесс</span></a>
+        <a class="menu-link" href="#works"><span class="mono">03</span><span class="menu-word">работы</span></a>
+        <a class="menu-link" href="#about"><span class="mono">04</span><span class="menu-word">обо мне</span></a>
+        <a class="menu-link" href="#contacts"><span class="mono">05</span><span class="menu-word">контакты</span></a>
       </nav>
       <div class="menu-bottom mono">
-        <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">telegram — @GalinovDev</a>
+        <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">telegram · @GalinovDev ↗</a>
         <span>web development / 2026</span>
       </div>
     </div>
   </div>
 
   <main id="top">
+    <!-- HERO -->
     <section class="hero">
-      <div class="container hero-inner">
-        <div class="hero-copy">
-          <div class="hero-tag mono reveal">web development / freelance</div>
-          <h1 class="hero-title reveal">
-            <span class="line">сайты,</span>
-            <span class="line">которые</span>
-            <span class="line">приводят</span>
-            <span class="line hero-title-accent"><em>клиентов</em></span>
-          </h1>
+      <div class="container">
+        <div class="hero-top mono">
+          <span class="reveal">web development / freelance</span>
+          <span class="reveal hero-status"><i aria-hidden="true"></i>беру новые проекты</span>
+        </div>
+
+        <h1 class="hero-title" aria-label="Сайты, которые приводят клиентов">
+          <span class="line"><span>Сайты,</span></span>
+          <span class="line line--indent"><span>которые <em>приводят</em></span></span>
+          <span class="line line--right"><span><em class="accent">клиентов</em><span class="hero-mark" aria-hidden="true">✳</span></span></span>
+        </h1>
+
+        <div class="hero-bottom">
           <p class="hero-lead reveal">
-            Меня зовут Даниил. Проектирую и разрабатываю сайты под заказ: от лендинга
+            Меня зовут Даниил Галинов. Проектирую и делаю сайты под заказ, от лендинга
             до веб-приложения. Дизайн, код и запуск в одних руках.
           </p>
           <div class="hero-actions reveal">
-            <a class="btn btn-primary" href="https://t.me/GalinovDev" target="_blank" rel="noopener">
-              обсудить проект <span aria-hidden="true">↗</span>
+            <a class="btn btn-primary" href="https://t.me/GalinovDev" target="_blank" rel="noopener" data-magnetic>
+              <span>обсудить проект</span><span class="btn-arrow" aria-hidden="true">↗</span>
             </a>
-            <a class="btn btn-ghost" href="#works">смотреть работы</a>
+            <a class="btn btn-ghost" href="#works"><span>смотреть работы</span></a>
           </div>
+          <a class="hero-seal reveal" href="#services" aria-label="Листать к услугам">
+            <svg viewBox="0 0 200 200" aria-hidden="true">
+              <defs><path id="sealCircle" d="M100,100 m-78,0 a78,78 0 1,1 156,0 a78,78 0 1,1 -156,0" /></defs>
+              <text><textPath href="#sealCircle" textLength="485" lengthAdjust="spacing">даниил галинов · сайты под заказ · с 2023 года ·</textPath></text>
+            </svg>
+            <span class="hero-seal-arrow" aria-hidden="true">↓</span>
+          </a>
         </div>
 
-        <aside class="hero-seal reveal" aria-label="Коротко обо мне">
-          <div class="seal-stage">
-            <svg class="seal-ring" viewBox="0 0 320 320" aria-hidden="true">
-              <defs>
-                <path id="sealCircle" d="M 160,160 m -136,0 a 136,136 0 1,1 272,0 a 136,136 0 1,1 -272,0" />
-              </defs>
-              <text class="seal-text">
-                <textPath href="#sealCircle" startOffset="0%" textLength="845" lengthAdjust="spacing">даниил галинов · сайты под заказ · 3+ года в вебе · на связи каждый день ·</textPath>
-              </text>
-            </svg>
-            <canvas id="heroModel" aria-hidden="true"></canvas>
-          </div>
-          <div class="seal-meta">
-            <a class="seal-name" href="https://t.me/GalinovDev" target="_blank" rel="noopener">
-              Даниил Галинов
-              <span class="seal-handle mono">@GalinovDev</span>
-            </a>
-            <span class="seal-status mono"><i aria-hidden="true"></i>сейчас беру новые проекты</span>
-          </div>
-        </aside>
-      </div>
-
-      <div class="container">
-        <dl class="hero-facts reveal">
-          <div><dt><span data-count="17">17</span> лет</dt><dd>возраст</dd></div>
-          <div><dt><span data-count="3">3</span>+ года</dt><dd>в веб-разработке</dd></div>
-          <div><dt>от <span data-count="7">7</span> дней</dt><dd>срок под ключ</dd></div>
-          <div><dt>в течение дня</dt><dd>ответ на сообщение</dd></div>
+        <dl class="hero-facts">
+          <div class="reveal"><dt><span data-count="17">17</span> лет</dt><dd>возраст</dd></div>
+          <div class="reveal"><dt><span data-count="3">3</span>+ года</dt><dd>в веб-разработке</dd></div>
+          <div class="reveal"><dt>от <span data-count="7">7</span> дней</dt><dd>срок под ключ</dd></div>
+          <div class="reveal"><dt>в течение дня</dt><dd>отвечаю на сообщения</dd></div>
         </dl>
       </div>
     </section>
 
+    <!-- TICKER -->
     <div class="ticker" aria-hidden="true">
-      <div class="ticker-track">
-        <span>лендинги</span><span class="ticker-dot">◆</span>
-        <span>корпоративные сайты</span><span class="ticker-dot">◆</span>
-        <span>интернет-магазины</span><span class="ticker-dot">◆</span>
-        <span>веб-приложения</span><span class="ticker-dot">◆</span>
-        <span>лендинги</span><span class="ticker-dot">◆</span>
-        <span>корпоративные сайты</span><span class="ticker-dot">◆</span>
-        <span>интернет-магазины</span><span class="ticker-dot">◆</span>
-        <span>веб-приложения</span><span class="ticker-dot">◆</span>
+      <div class="ticker-track" data-ticker>
+        <span>лендинги</span><i>✳</i><span><em>корпоративные сайты</em></span><i>✳</i>
+        <span>интернет-магазины</span><i>✳</i><span><em>веб-приложения</em></span><i>✳</i>
+        <span>лендинги</span><i>✳</i><span><em>корпоративные сайты</em></span><i>✳</i>
+        <span>интернет-магазины</span><i>✳</i><span><em>веб-приложения</em></span><i>✳</i>
       </div>
     </div>
 
+    <!-- SERVICES -->
     <section class="section" id="services">
       <div class="container">
-        <div class="section-head reveal">
-          <div class="section-label mono">раздел 01 — услуги</div>
-          <span class="section-ghost" aria-hidden="true">01</span>
-          <h2 data-split>что я <em>делаю</em></h2>
-          <p>От одной страницы до полноценного веб-сервиса. Дизайн, код и запуск собираю сам.</p>
-        </div>
+        <header class="section-head">
+          <div class="section-label mono reveal"><span>01</span>услуги</div>
+          <h2 class="split">Что я <em>делаю</em></h2>
+          <p class="section-sub reveal">От одной страницы до веб-сервиса. Дизайн, код и запуск собираю сам.</p>
+        </header>
 
         <div class="service-list">
-          <article class="service-row reveal">
+          <article class="service reveal" tabindex="0">
             <span class="service-num mono">01</span>
-            <div class="service-main">
-              <h3>лендинги</h3>
-              <p>Одностраничник под запуск продукта, рекламу или конкретную услугу. Структура, которая ведёт к заявке.</p>
+            <h3 class="service-title">Лендинги</h3>
+            <span class="service-arrow" aria-hidden="true">↗</span>
+            <div class="service-body">
+              <div>
+                <p>Одна страница под запуск продукта, рекламу или конкретную услугу. Структура, которая ведёт посетителя к заявке.</p>
+                <div class="tags mono"><span>дизайн</span><span>анимации</span><span>аналитика</span></div>
+              </div>
             </div>
-            <div class="tags mono"><span>design</span><span>motion</span><span>analytics</span></div>
           </article>
 
-          <article class="service-row reveal">
+          <article class="service reveal" tabindex="0">
             <span class="service-num mono">02</span>
-            <div class="service-main">
-              <h3>корпоративные сайты</h3>
-              <p>Многостраничный сайт компании: услуги, кейсы, команда, блог. С удобной админкой, чтобы правки не требовали разработчика.</p>
+            <h3 class="service-title">Корпоративные <em>сайты</em></h3>
+            <span class="service-arrow" aria-hidden="true">↗</span>
+            <div class="service-body">
+              <div>
+                <p>Многостраничный сайт компании: услуги, кейсы, команда, блог. С удобной админкой, чтобы мелкие правки не требовали разработчика.</p>
+                <div class="tags mono"><span>cms</span><span>базовое seo</span><span>админка</span></div>
+              </div>
             </div>
-            <div class="tags mono"><span>cms</span><span>seo-base</span><span>admin</span></div>
           </article>
 
-          <article class="service-row reveal">
+          <article class="service reveal" tabindex="0">
             <span class="service-num mono">03</span>
-            <div class="service-main">
-              <h3>интернет-магазины</h3>
-              <p>Каталог, карточки товаров, корзина, оплата и доставка. Под ключ на готовой платформе или с нуля, если нужна нестандартная логика.</p>
+            <h3 class="service-title">Интернет-магазины</h3>
+            <span class="service-arrow" aria-hidden="true">↗</span>
+            <div class="service-body">
+              <div>
+                <p>Каталог, карточки товаров, корзина, оплата и доставка. На готовой платформе или с нуля, если нужна нестандартная логика.</p>
+                <div class="tags mono"><span>каталог</span><span>оплата</span><span>фильтры</span></div>
+              </div>
             </div>
-            <div class="tags mono"><span>catalog</span><span>payment</span><span>filters</span></div>
           </article>
 
-          <article class="service-row reveal">
+          <article class="service reveal" tabindex="0">
             <span class="service-num mono">04</span>
-            <div class="service-main">
-              <h3>веб-приложения</h3>
-              <p>Личные кабинеты, дашборды, калькуляторы, интеграции с CRM и внешними API. Для случаев, когда обычного сайта уже мало.</p>
+            <h3 class="service-title">Веб-<em>приложения</em></h3>
+            <span class="service-arrow" aria-hidden="true">↗</span>
+            <div class="service-body">
+              <div>
+                <p>Личные кабинеты, дашборды, калькуляторы, интеграции с CRM и внешними API. Когда обычного сайта уже мало.</p>
+                <div class="tags mono"><span>react</span><span>api</span><span>авторизация</span></div>
+              </div>
             </div>
-            <div class="tags mono"><span>react</span><span>api</span><span>auth</span></div>
           </article>
         </div>
       </div>
     </section>
 
+    <!-- PROCESS -->
     <section class="section section-tinted" id="process">
       <div class="container">
-        <div class="section-head reveal">
-          <div class="section-label mono">раздел 02 — процесс</div>
-          <span class="section-ghost" aria-hidden="true">02</span>
-          <h2 data-split>как проходит <em>работа</em></h2>
-          <p>Понятные этапы и связь напрямую с исполнителем. Без менеджеров-посредников и потерянных задач.</p>
-        </div>
+        <header class="section-head">
+          <div class="section-label mono reveal"><span>02</span>процесс</div>
+          <h2 class="split">Как проходит <em>работа</em></h2>
+          <p class="section-sub reveal">Понятные этапы и связь напрямую с исполнителем, без менеджеров-посредников.</p>
+        </header>
 
-        <ol class="steps">
+        <ol class="steps" data-steps>
           <li class="step reveal">
-            <span class="step-num mono">01</span>
-            <h3>знакомство</h3>
-            <p>Обсуждаем задачу, цели и бюджет. Достаточно 20 минут в Telegram или по телефону, чтобы понять, что нужно.</p>
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-num mono">шаг 01</span>
+            <h3>Знакомство</h3>
+            <p>Обсуждаем задачу, цели и бюджет. Обычно хватает 20 минут в Telegram или по телефону.</p>
           </li>
           <li class="step reveal">
-            <span class="step-num mono">02</span>
-            <h3>прототип и дизайн</h3>
-            <p>Собираю структуру страниц и макет. Согласуем внешний вид и тексты до того, как начнётся код.</p>
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-num mono">шаг 02</span>
+            <h3>Прототип и <em>дизайн</em></h3>
+            <p>Собираю структуру страниц и макет. Внешний вид и тексты согласуем до того, как начнётся код.</p>
           </li>
           <li class="step reveal">
-            <span class="step-num mono">03</span>
-            <h3>разработка</h3>
-            <p>Адаптивная вёрстка, анимации, формы и интеграции. Показываю прогресс на промежуточных версиях.</p>
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-num mono">шаг 03</span>
+            <h3>Разработка</h3>
+            <p>Адаптивная вёрстка, анимации, формы и интеграции. Прогресс показываю на промежуточных версиях.</p>
           </li>
           <li class="step reveal">
-            <span class="step-num mono">04</span>
-            <h3>запуск и поддержка</h3>
+            <span class="step-dot" aria-hidden="true"></span>
+            <span class="step-num mono">шаг 04</span>
+            <h3>Запуск и <em>поддержка</em></h3>
             <p>Домен, хостинг, аналитика, проверка на телефонах. После сдачи остаюсь на связи и помогаю с правками.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <section class="manifesto" id="manifesto" aria-label="Принцип работы">
+    <!-- MANIFESTO -->
+    <section class="manifesto" aria-label="Принцип работы">
       <div class="container">
-        <div class="manifesto-top mono reveal">
-          <span>принцип</span>
-          <span>2026</span>
-        </div>
-        <p class="manifesto-text reveal" data-split>
+        <div class="manifesto-top mono reveal"><span>✳ принцип</span><span>задачи не передаются</span></div>
+        <p class="manifesto-text" data-scrub>
           Один человек ведёт проект от первого сообщения до <em>запуска</em>.
-          Без менеджеров, потерянных правок и переписки через посредников.
+          Без менеджеров, потерянных правок и переписки через <em>посредников</em>.
         </p>
-        <div class="manifesto-foot reveal">
-          <span class="manifesto-mark" aria-hidden="true">✳</span>
-          <span class="mono">задачи не передаются</span>
-        </div>
       </div>
     </section>
 
+    <!-- WORKS -->
     <section class="section works-section" id="works">
-      <span class="works-bg" aria-hidden="true">WORK</span>
       <div class="container">
-        <div class="section-head reveal">
-          <div class="section-label mono">раздел 03 — работы</div>
-          <span class="section-ghost" aria-hidden="true">03</span>
-          <h2 data-split>избранные <em>проекты</em></h2>
-          <p>Пока один живой проект — остальное в работе.</p>
-        </div>
+        <header class="section-head">
+          <div class="section-label mono reveal"><span>03</span>работы</div>
+          <h2 class="split">Избранные <em>проекты</em></h2>
+          <p class="section-sub reveal">Один живой проект на виду, остальные в работе.</p>
+        </header>
 
-        <article class="work-row reveal">
-          <div class="work-copy">
-            <h3 class="work-title">Dagalin.org</h3>
-            <p class="work-desc">Справочник по судам РФ: карточки судов, поиск по подсудности, калькулятор процессуальных сроков, образцы документов и статьи. Drupal 11, собственная тема, всё под рукой у человека, который идёт в суд без юриста.</p>
-            <span class="work-meta mono">drupal / search / content / seo</span>
-            <div class="work-links">
-              <a class="btn btn-primary" href="https://dagalin.org" target="_blank" rel="noopener">dagalin.org <span aria-hidden="true">↗</span></a>
-              <a class="btn btn-ghost" href="https://t.me/GalinovDev" target="_blank" rel="noopener">как я его веду</a>
+        <article class="work reveal">
+          <div class="work-visual" data-tilt aria-hidden="true">
+            <div class="work-plate">
+              <div class="dg-top">
+                <div class="dg-brand"><span class="dg-logo"></span><span class="dg-name">Dagalin</span></div>
+                <div class="dg-burger"><i></i><i></i><i></i></div>
+              </div>
+              <div class="dg-body">
+                <div class="dg-hero">
+                  <span class="dg-kicker">поиск по адресу</span>
+                  <strong>Территориальная подсудность</strong>
+                  <span class="dg-sub">Суд, участок и адрес подачи заявления</span>
+                  <span class="dg-search"><span>г. Москва, ул. …</span><b>найти</b></span>
+                </div>
+                <div class="dg-cards">
+                  <div class="dg-card"><span>справочник</span><b>Суды</b><i></i><i></i></div>
+                  <div class="dg-card dg-card--alt"><span>документы</span><b>Образцы</b><i></i><i></i></div>
+                </div>
+              </div>
             </div>
           </div>
-          <div class="work-plate" data-tilt aria-hidden="true">
-            <div class="dg-top">
-              <div class="dg-brand"><span class="dg-logo" aria-hidden="true"></span><span class="dg-name">Dagalin</span></div>
-              <div class="dg-burger"><i></i><i></i><i></i></div>
+          <div class="work-copy">
+            <div class="work-meta mono"><span>2025—2026</span><span>drupal 11 · поиск · seo</span></div>
+            <h3 class="work-title">Dagalin<em>.org</em></h3>
+            <p class="work-desc">Справочник по судам РФ: карточки судов, поиск подсудности по адресу, калькулятор процессуальных сроков, образцы документов и статьи. Собственная тема на Drupal 11. Всё, что нужно человеку, который идёт в суд без юриста.</p>
+            <div class="work-links">
+              <a class="btn btn-primary" href="https://dagalin.org" target="_blank" rel="noopener" data-magnetic><span>открыть сайт</span><span class="btn-arrow" aria-hidden="true">↗</span></a>
+              <a class="btn btn-ghost" href="https://t.me/GalinovDev" target="_blank" rel="noopener"><span>как я его веду</span></a>
             </div>
-            <div class="dg-body">
-              <div class="dg-hero">
-                <span class="dg-kicker">поиск по адресу</span>
-                <strong>Территориальная подсудность</strong>
-                <span class="dg-sub">Суд, участок и адрес подачи заявления</span>
-              </div>
-              <div class="dg-cards">
-                <div class="dg-card dg-card--blue"><span class="dg-card-label">справочник</span><b>Суды</b><i></i><i></i></div>
-                <div class="dg-card dg-card--green"><span class="dg-card-label">документы</span><b>Образцы</b><i></i><i></i></div>
-              </div>
-            </div>
-            <div class="plate-foot mono"><span>dagalin.org</span><span>drupal 11 / search / seo</span></div>
           </div>
         </article>
       </div>
     </section>
 
+    <!-- ABOUT -->
     <section class="section section-tinted" id="about">
       <div class="container about-grid">
-        <div class="about-copy reveal">
-          <div class="section-label mono">раздел 04 — обо мне</div>
-          <h2 data-split>делаю сайты, которые не стыдно <em>показать</em></h2>
-          <p>
-            Мне 17 лет, и я занимаюсь веб-разработкой с 14. Начинал с простых страниц
-            для знакомых, сейчас веду проекты под ключ: дизайн, вёрстка, интеграции и запуск.
+        <div class="about-copy">
+          <div class="section-label mono reveal"><span>04</span>обо мне</div>
+          <h2 class="split">Делаю сайты, которые не стыдно <em>показать</em></h2>
+          <p class="reveal">
+            Мне 17 лет, веб-разработкой занимаюсь с 14. Начинал с простых страниц для знакомых,
+            сейчас веду проекты под ключ: дизайн, вёрстка, интеграции и запуск.
           </p>
-          <p>
-            Работаю без бюрократии. Вы общаетесь напрямую с человеком, который делает сайт,
-            поэтому решения принимаются быстро, а правки не теряются между менеджерами.
+          <p class="reveal">
+            Вы общаетесь напрямую с тем, кто делает сайт, поэтому решения принимаются быстро,
+            а правки не теряются по дороге.
           </p>
-          <p>
-            Сайт должен приносить заявки, продавать или экономить время сотрудникам.
-          </p>
-          <div class="stack mono">
+          <p class="reveal about-quote">Сайт должен приносить заявки, продавать или экономить время.</p>
+          <div class="stack mono reveal">
             <span>html/css</span><span>javascript</span><span>react</span><span>node.js</span>
-            <span>python</span><span>figma</span><span>wordpress</span><span>git</span>
+            <span>python</span><span>figma</span><span>wordpress</span><span>drupal</span><span>git</span>
           </div>
         </div>
 
-        <aside class="about-side reveal">
-          <div class="spec">
+        <aside class="about-side">
+          <div class="spec reveal">
             <div class="spec-row"><span class="mono">опыт</span><strong>3+ года</strong></div>
             <div class="spec-row"><span class="mono">специализация</span><strong>сайты под заказ</strong></div>
             <div class="spec-row"><span class="mono">формат</span><strong>проектно</strong></div>
             <div class="spec-row"><span class="mono">ответ</span><strong>в течение дня</strong></div>
           </div>
-          <div class="terms-card">
+          <div class="terms-card reveal">
             <div class="mono terms-label">как работаем</div>
             <div class="terms-row"><span class="mono">01</span><span>смета и сроки до старта</span></div>
             <div class="terms-row"><span class="mono">02</span><span>показы по этапам</span></div>
@@ -326,24 +322,21 @@
       </div>
     </section>
 
-    <section class="section" id="contacts">
+    <!-- CONTACTS -->
+    <section class="section contacts" id="contacts">
       <div class="container">
-        <div class="contact-card reveal">
-          <div class="contact-copy">
-            <div class="contact-label mono">раздел 05 — контакты</div>
-            <h2 data-split>расскажите о <em>задаче</em></h2>
-            <p>Отвечу в течение дня, задам пару вопросов и предложу решение с ценой и сроком. Стоимость и сроки фиксирую до старта, консультация бесплатная.</p>
-            <div class="contact-meta mono">
-              <span class="contact-status"><i aria-hidden="true"></i>сейчас беру новые проекты</span>
-              <span class="contact-handle">galinov_dev_</span>
-            </div>
-          </div>
-          <div class="contact-actions">
-            <a class="btn btn-light" href="https://t.me/GalinovDev" target="_blank" rel="noopener">
-              <svg class="btn-ico" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="currentColor"><path d="M21.9 3.4 2.9 10.7c-1.1.4-1.1 1.1-.2 1.4l4.8 1.5 1.9 5.8c.2.6.4.8.9.8.4 0 .6-.2.9-.5l2.3-2.2 4.9 3.6c.9.5 1.5.2 1.8-.8l3.2-15.1c.3-1.3-.5-1.9-1.5-1.8ZM8.3 13.4l9.7-6.1c.5-.3.9-.1.6.3l-8.3 7.5-.3 3.5-1.7-5.2Z"/></svg>
-              telegram
+        <div class="section-label mono reveal"><span>05</span>контакты</div>
+        <h2 class="split contacts-title">Расскажите о <em>задаче</em></h2>
+        <div class="contacts-grid">
+          <p class="reveal">Отвечу в течение дня, задам пару вопросов и предложу решение с ценой и сроком. Стоимость и сроки фиксирую до старта, консультация бесплатная.</p>
+          <div class="contacts-actions reveal">
+            <a class="contacts-big" href="https://t.me/GalinovDev" target="_blank" rel="noopener">
+              <span class="contacts-big-text" data-text="@GalinovDev">@GalinovDev</span>
+              <span class="contacts-big-arrow" aria-hidden="true">↗</span>
             </a>
-            <button class="btn btn-outline-light" id="copyHandle" type="button" data-handle="@GalinovDev">скопировать @GalinovDev</button>
+            <button class="copy-btn mono" id="copyHandle" type="button" data-handle="@GalinovDev">
+              <span class="copy-label">скопировать ник</span>
+            </button>
           </div>
         </div>
       </div>
@@ -352,12 +345,12 @@
 
   <footer class="site-footer">
     <div class="container">
-      <div class="footer-mega" aria-hidden="true">galinov_dev<span>_</span></div>
+      <div class="footer-mega" aria-hidden="true">galinov<em>_dev</em></div>
     </div>
-    <div class="container footer-inner">
-      <a class="footer-handle" href="#top">наверх ↑</a>
-      <p class="mono">web development / <span id="year">2026</span></p>
-      <div class="footer-links mono">
+    <div class="container footer-inner mono">
+      <a href="#top">наверх ↑</a>
+      <span>web development / <span id="year">2026</span></span>
+      <div class="footer-links">
         <a href="privacy.html">политика данных</a>
         <a href="terms.html">условия</a>
         <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">telegram ↗</a>
@@ -365,6 +358,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261218e"></script>
+  <script src="script.js?v=20261218r"></script>
 </body>
 </html>
