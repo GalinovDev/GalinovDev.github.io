@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%232a2aff'/%3E%3Crect x='14' y='24' width='36' height='16' fill='%23faf9ff'/%3E%3C/svg%3E" />
   <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggOxSuXd.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261217a" />
+  <link rel="stylesheet" href="styles.css?v=20261217d" />
   <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
   <script type="application/ld+json">
   {
@@ -32,6 +32,8 @@
       Связаться: <a href="https://t.me/GalinovDev" target="_blank" rel="noopener">telegram — @GalinovDev</a>.
     </div>
   </noscript>
+
+  <div class="scroll-progress" aria-hidden="true"></div>
 
   <header class="site-header" id="header">
     <div class="container header-inner">
@@ -104,14 +106,13 @@
               <span>./render --torus</span>
               <span class="viewport-status"><i aria-hidden="true"></i>live</span>
             </div>
-            <pre class="ascii-stage mono" id="asciiStage" aria-hidden="true"></pre>
+            <canvas class="ascii-stage" id="asciiStage" aria-hidden="true"></canvas>
             <figcaption class="viewport-foot mono">
               <span id="asciiCycle">design → code → launch</span>
               <span>ascii / 3d</span>
             </figcaption>
-            <span class="stamp" aria-hidden="true">собран вручную</span>
           </figure>
-          <div class="viewport-dim mono" aria-hidden="true"><span>↔ 1 экран</span><span>2026</span></div>
+          <div class="viewport-dim mono" aria-hidden="true"><span>fig. 01 — каркас</span><span>2026</span></div>
         </div>
       </div>
 
@@ -142,6 +143,7 @@
       <div class="container">
         <div class="section-head reveal">
           <div class="section-label mono">раздел 01 — услуги</div>
+          <span class="section-ghost" aria-hidden="true">01</span>
           <h2>что я делаю</h2>
           <p>От одной страницы до полноценного веб-сервиса. Дизайн, код и запуск собираю сам.</p>
         </div>
@@ -190,6 +192,7 @@
       <div class="container">
         <div class="section-head reveal">
           <div class="section-label mono">раздел 02 — процесс</div>
+          <span class="section-ghost" aria-hidden="true">02</span>
           <h2>как проходит работа</h2>
           <p>Понятные этапы и связь напрямую с исполнителем. Без менеджеров-посредников и потерянных задач.</p>
         </div>
@@ -236,10 +239,12 @@
       </div>
     </section>
 
-    <section class="section" id="works">
+    <section class="section works-section" id="works">
+      <span class="works-bg" aria-hidden="true">WORK</span>
       <div class="container">
         <div class="section-head reveal">
           <div class="section-label mono">раздел 03 — работы</div>
+          <span class="section-ghost" aria-hidden="true">03</span>
           <h2>избранные проекты</h2>
           <p>Пока один живой проект — остальное в работе.</p>
         </div>
@@ -257,11 +262,22 @@
           </div>
           <div class="work-plate" aria-hidden="true">
             <div class="plate-bar mono"><span>dagalin.org</span><span>drupal 11</span></div>
-            <div class="plate-body">
-              <span class="plate-brand">DAGALIN.ORG</span>
-              <span class="plate-rule"></span>
-              <span class="plate-small mono">суды рф / справочник</span>
+            <div class="plate-screen">
+              <div class="screen-top">
+                <span class="screen-logo">DAGALIN<span>.ORG</span></span>
+                <div class="screen-menu"><i></i><i></i><i></i></div>
+              </div>
+              <div class="screen-search">
+                <span class="screen-search-label">поиск суда по адресу или названию</span>
+                <span class="screen-search-btn">найти</span>
+              </div>
+              <div class="screen-cards">
+                <div class="screen-card"><b>суды рф</b><i></i><i></i><b class="screen-num">2 900+</b></div>
+                <div class="screen-card"><b>сроки</b><i></i><i></i><b class="screen-num">калькулятор</b></div>
+                <div class="screen-card"><b>образцы</b><i></i><i></i><b class="screen-num">документы</b></div>
+              </div>
             </div>
+            <div class="plate-foot mono"><span>суды рф / справочник</span><span>search / seo</span></div>
           </div>
         </article>
       </div>
@@ -271,6 +287,7 @@
       <div class="container about-grid">
         <div class="about-copy reveal">
           <div class="section-label mono">раздел 04 — обо мне</div>
+          <span class="section-ghost" aria-hidden="true">04</span>
           <h2>делаю сайты, которые не стыдно показать</h2>
           <p>
             Мне 17 лет, и я занимаюсь веб-разработкой с 14. Начинал с простых страниц
@@ -313,6 +330,7 @@
             <div class="contact-label mono">раздел 05 — контакты</div>
             <h2>расскажите о задаче</h2>
             <p>Отвечу в течение дня, задам пару вопросов и предложу решение с ценой и сроком. Стоимость и сроки фиксирую до старта, консультация бесплатная.</p>
+            <div class="contact-status mono"><i aria-hidden="true"></i>сейчас беру новые проекты</div>
             <div class="contact-handle mono">galinov_dev_</div>
           </div>
           <div class="contact-actions">
@@ -328,8 +346,11 @@
   </main>
 
   <footer class="site-footer">
+    <div class="container">
+      <div class="footer-mega" aria-hidden="true">galinov_dev<span>_</span></div>
+    </div>
     <div class="container footer-inner">
-      <a class="footer-handle" href="#top">galinov_dev_</a>
+      <a class="footer-handle" href="#top">наверх ↑</a>
       <p class="mono">web development / <span id="year">2026</span></p>
       <div class="footer-links mono">
         <a href="privacy.html">политика данных</a>
@@ -339,6 +360,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261217a"></script>
+  <script src="script.js?v=20261217d"></script>
 </body>
 </html>

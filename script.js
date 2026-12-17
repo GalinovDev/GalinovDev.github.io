@@ -23,6 +23,27 @@ const onScroll = () => {
 onScroll();
 window.addEventListener("scroll", onScroll, { passive: true });
 
+/* полоса прогресса прокрутки */
+(() => {
+  const bar = document.querySelector(".scroll-progress");
+  if (!bar) return;
+  let max = 0;
+  let raf = 0;
+  const measure = () => { max = document.documentElement.scrollHeight - window.innerHeight; };
+  const paint = () => {
+    raf = 0;
+    bar.style.transform = "scaleX(" + (max > 0 ? Math.min(window.scrollY / max, 1) : 0) + ")";
+  };
+  window.addEventListener("scroll", () => {
+    if (raf) return;
+    raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  window.addEventListener("resize", () => { measure(); paint(); }, { passive: true });
+  window.addEventListener("load", () => { measure(); paint(); });
+  measure();
+  paint();
+})();
+
 /* меню */
 let lastFocused = null;
 
@@ -95,134 +116,184 @@ if (copyHandle) {
   });
 }
 
-/* ---------- ASCII-анимация: вращающийся тор ---------- */
+/* ---------- ASCII-тор на canvas ---------- */
 (() => {
-  const stage = document.getElementById("asciiStage");
+  const canvas = document.getElementById("asciiStage");
   const cycleEl = document.getElementById("asciiCycle");
-  if (!stage) return;
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d", { alpha: true });
+  if (!ctx) return;
 
   const reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const RAMP = " .:-=+*#%@";
 
-  // Канонический рендер тора (как в donut.c): R1 — труба, R2 — кольцо.
-  const RAMP = ".,-~:;=!*#$@";
-  const R1 = 1;
-  const R2 = 2;
-  const K2 = 5;
+  // Геометрия тора: R — радиус кольца, r — радиус трубы.
+  // Точки и нормали считаются один раз, при каждом кадре только вращаем.
+  const R = 1;
+  const r = 0.34;
+  const U = 96;
+  const V = 40;
+  const total = U * V;
+  const pts = new Float32Array(total * 6); // x,y,z, nx,ny,nz
 
-  const J_STEP = 0.085;
-  const I_STEP = 0.03;
+  for (let ui = 0; ui < U; ui += 1) {
+    const u = (ui / U) * Math.PI * 2;
+    const cu = Math.cos(u);
+    const su = Math.sin(u);
+    for (let vi = 0; vi < V; vi += 1) {
+      const v = (vi / V) * Math.PI * 2;
+      const cv = Math.cos(v);
+      const sv = Math.sin(v);
+      const o = (ui * V + vi) * 6;
+      // кольцо в плоскости XZ, камера смотрит вдоль Z: при наклоне A видно отверстие
+      pts[o] = (R + r * cv) * cu;
+      pts[o + 1] = r * sv;
+      pts[o + 2] = (R + r * cv) * su;
+      pts[o + 3] = cv * cu;
+      pts[o + 4] = sv;
+      pts[o + 5] = cv * su;
+    }
+  }
 
-  let A = 0.6;
-  let B = 0.4;
-  let raf = 0;
-  let last = 0;
+  const dprMax = 1.5;
+  let W = 1;
+  let H = 1;
+  let dpr = 1;
   let cols = 40;
   let rows = 22;
+  let cw = 1;
+  let ch = 1;
+  let fs = 10;
+  let zBuf = new Float32Array(1);
+  let bBuf = new Float32Array(1);
+  let raf = 0;
+  let last = 0;
   let visible = true;
+  let A = 0.72;
+  let B = 0;
+  let pointerTilt = 0;
+  let pointerTarget = 0;
+  const FOV = 5.2;
 
-  const grid = () => {
-    const cs = getComputedStyle(stage);
-    const fs = parseFloat(cs.fontSize) || 10;
-    const lh = parseFloat(cs.lineHeight) || fs;
-    cols = Math.max(24, Math.floor(stage.clientWidth / (fs * 0.6)));
-    rows = Math.max(12, Math.floor(stage.clientHeight / lh));
+  // лёгкая реакция на курсор: тор слегка наклоняется при движении по экрану
+  if (!reduce && window.matchMedia("(hover: hover)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      pointerTarget = (e.clientY / window.innerHeight - 0.5) * 0.35;
+    }, { passive: true });
+  }
+
+  const measure = () => {
+    const rect = canvas.getBoundingClientRect();
+    W = Math.max(1, Math.round(rect.width));
+    H = Math.max(1, Math.round(rect.height));
+    dpr = Math.min(window.devicePixelRatio || 1, dprMax);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.font = '500 1px "JetBrains Mono", ui-monospace, monospace';
+
+    // плотная сетка: на 300-400px высоты получается ~44 строки
+    const lineH = Math.max(7, Math.round(H / 44));
+    ch = lineH;
+    cw = ch * 0.6;
+    fs = Math.min(ch * 1.05, cw * 1.6);
+    rows = Math.max(12, Math.floor(H / ch));
+    cols = Math.max(24, Math.floor(W / cw));
+    zBuf = new Float32Array(cols * rows);
+    bBuf = new Float32Array(cols * rows);
+    ctx.font = `500 ${fs.toFixed(2)}px "JetBrains Mono", ui-monospace, monospace`;
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
   };
 
   const render = () => {
-    const cs = getComputedStyle(stage);
-    const fsPx = parseFloat(cs.fontSize) || 10;
-    const lhPx = parseFloat(cs.lineHeight) || fsPx;
-    const aspect = (fsPx * 0.6) / lhPx;
+    zBuf.fill(-Infinity);
+    bBuf.fill(0);
 
-    const cosA = Math.cos(A);
     const sinA = Math.sin(A);
-    const cosB = Math.cos(B);
+    const cosA = Math.cos(A);
     const sinB = Math.sin(B);
+    const cosB = Math.cos(B);
 
-    const pts = [];
+    // масштаб: тор занимает ~86% меньшей стороны
+    const scale = Math.min(W, H) * 0.5 * 0.7;
+    const cx = W / 2;
+    const cy = H / 2;
 
-    for (let j = 0; j < 6.28318; j += J_STEP) {
-      const ct = Math.cos(j);
-      const st = Math.sin(j);
-      const ring = R2 + R1 * ct;
+    // свет: немного сверху-справа-спереди
+    const lx = 0.55;
+    const ly = -0.5;
+    const lz = 0.67;
+    const ll = Math.hypot(lx, ly, lz);
 
-      for (let i = 0; i < 6.28318; i += I_STEP) {
-        const sp = Math.sin(i);
-        const cp = Math.cos(i);
+    for (let i = 0; i < total; i += 1) {
+      const o = i * 6;
+      const x = pts[o];
+      const y = pts[o + 1];
+      const z = pts[o + 2];
+      const nx = pts[o + 3];
+      const ny = pts[o + 4];
+      const nz = pts[o + 5];
 
-        const depth = 1 / (sp * ring * sinA + st * cosA + K2);
-        const t = sp * ring * cosA - st * sinA;
+      // сначала вращаем вокруг собственной оси (Y), затем наклоняем (X)
+      const x1 = x * cosB + z * sinB;
+      const z1 = -x * sinB + z * cosB;
+      const nx1 = nx * cosB + nz * sinB;
+      const nz1 = -nx * sinB + nz * cosB;
 
-        const x = depth * (cp * ring * cosB - t * sinB);
-        const y = depth * (cp * ring * sinB + t * cosB);
+      const y2 = y * cosA - z1 * sinA;
+      const z2 = y * sinA + z1 * cosA;
+      const ny2 = ny * cosA - nz1 * sinA;
+      const nz2 = ny * sinA + nz1 * cosA;
 
-        const n = (st * sinA - sp * ct * cosA) * cosB - sp * ct * sinA - st * cosA - cp * ct * sinB;
-        let f = Math.max(0, Math.min(1, n * 0.5 + 0.5));
-        f = Math.pow(f, 2.4);
-        const lum = Math.round(f * (RAMP.length - 1));
+      // перспектива: z2 больше — ближе к камере
+      const denom = FOV - z2;
+      if (denom <= 0.4) continue;
+      const persp = FOV / denom;
+      const sx = cx + x1 * persp * scale;
+      const sy = cy + y2 * persp * scale;
+      if (sx < 0 || sx >= W || sy < 0 || sy >= H) continue;
 
-        pts.push([x, y, depth, lum]);
+      const c = (sx / cw) | 0;
+      const rw = (sy / ch) | 0;
+      if (c < 0 || c >= cols || rw < 0 || rw >= rows) continue;
+      const idx = rw * cols + c;
+
+      const depth = z2;
+      if (depth <= zBuf[idx]) continue;
+
+      // освещение: ламберт + мягкая подсветка
+      const ndl = (nx1 * lx + ny2 * ly + nz2 * lz) / ll;
+      let bright = 0.12 + Math.max(0, ndl) * 0.95;
+      const rim = Math.pow(1 - Math.min(1, Math.max(0, nz2)), 2) * 0.25;
+      bright = Math.min(1, bright + rim);
+
+      zBuf[idx] = depth;
+      bBuf[idx] = bright;
+    }
+
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = "rgb(42, 42, 255)";
+
+    // группируем символы по уровню яркости: fillStyle меняется 11 раз за кадр, а не на каждый символ
+    const glyphLevels = RAMP.length;
+    for (let level = 1; level < glyphLevels; level += 1) {
+      const glyph = RAMP[level];
+      if (glyph === " ") continue;
+      const minB = level / glyphLevels;
+      const maxB = (level + 1) / glyphLevels;
+      ctx.globalAlpha = 0.14 + level * 0.082;
+      for (let rw = 0; rw < rows; rw += 1) {
+        const py = (rw + 0.5) * ch;
+        const rowOff = rw * cols;
+        for (let c = 0; c < cols; c += 1) {
+          const b = bBuf[rowOff + c];
+          if (b < minB || (level < glyphLevels - 1 && b >= maxB)) continue;
+          ctx.fillText(glyph, (c + 0.5) * cw, py);
+        }
       }
     }
-
-    if (!pts.length) {
-      stage.textContent = "";
-      return;
-    }
-
-    let minX = Infinity;
-    let maxX = -Infinity;
-    let minY = Infinity;
-    let maxY = -Infinity;
-    for (let i = 0; i < pts.length; i += 1) {
-      const px = pts[i][0];
-      const py = pts[i][1];
-      if (px < minX) minX = px;
-      if (px > maxX) maxX = px;
-      if (py < minY) minY = py;
-      if (py > maxY) maxY = py;
-    }
-
-    const spanX = Math.max(maxX - minX, 1e-6);
-    const spanY = Math.max(maxY - minY, 1e-6);
-    const scale = Math.min((cols * 0.92) / spanX, (rows * 0.92) / (spanY * aspect));
-
-    const midX = (minX + maxX) / 2;
-    const midY = (minY + maxY) / 2;
-
-    const out = new Array(cols * rows).fill(" ");
-    const zBuf = new Float32Array(cols * rows).fill(0);
-
-    for (let i = 0; i < pts.length; i += 1) {
-      const p = pts[i];
-      const sx = Math.round(cols / 2 + (p[0] - midX) * scale);
-      const sy = Math.round(rows / 2 + (p[1] - midY) * scale * aspect);
-
-      if (sx < 0 || sx >= cols || sy < 0 || sy >= rows) continue;
-
-      const o = sx + cols * sy;
-      if (p[2] <= zBuf[o]) continue;
-      zBuf[o] = p[2];
-      out[o] = RAMP[Math.round(p[3])];
-    }
-
-    let html = "";
-    for (let r = 0; r < rows; r += 1) {
-      const line = out.slice(r * cols, (r + 1) * cols).join("");
-      html += (line.replace(/\s+$/, "") || "") + "\n";
-    }
-    stage.innerHTML = html;
-  };
-
-  const tick = (now) => {
-    if (!last) last = now;
-    if (visible && now - last >= 41) {
-      last = now;
-      B += 0.028;
-      A = 0.6 + Math.sin(B * 0.7) * 0.16;
-      render();
-    }
-    raf = requestAnimationFrame(tick);
+    ctx.globalAlpha = 1;
   };
 
   let resizeRaf = 0;
@@ -230,23 +301,36 @@ if (copyHandle) {
     if (resizeRaf) cancelAnimationFrame(resizeRaf);
     resizeRaf = requestAnimationFrame(() => {
       resizeRaf = 0;
-      grid();
+      measure();
       render();
     });
   };
 
-  grid();
+  measure();
   render();
   window.addEventListener("resize", remeasure, { passive: true });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
 
   if (reduce) return;
 
+  const tick = (now) => {
+    if (!last) last = now;
+    if (visible && now - last >= 50) {
+      const dt = Math.min(now - last, 120) / 1000;
+      last = now;
+      B += dt * 0.62;
+      pointerTilt += (pointerTarget - pointerTilt) * Math.min(1, dt * 3);
+      A = 0.72 + Math.sin(B * 0.55) * 0.12 + pointerTilt;
+      render();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
   if ("IntersectionObserver" in window) {
     const io = new IntersectionObserver((entries) => {
       entries.forEach((e) => { visible = e.isIntersecting; });
     }, { threshold: 0.05 });
-    io.observe(stage);
+    io.observe(canvas);
   }
 
   document.addEventListener("visibilitychange", () => {
