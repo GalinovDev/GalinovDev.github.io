@@ -129,17 +129,20 @@
 }
 
 :root {
-  --bg: #090914;
-  --surface: #121222;
-  --surface-2: #17172c;
-  --white: #f4f2fc;
-  --text: #f4f2fc;
-  --muted: #9d9ab8;
-  --blue: #5c6dff;
-  --blue-soft: #b9c0ff;
-  --blue-dim: rgba(92, 109, 255, 0.16);
-  --line: rgba(244, 242, 252, 0.14);
-  --line-strong: rgba(244, 242, 252, 0.34);
+  --bg: #0c0b0e;
+  --surface: #151419;
+  --surface-2: #1b191f;
+  --white: #f3efe8;
+  --text: #f3efe8;
+  --muted: #a8a09a;
+  --beige: #d8c7ae;
+  --beige-soft: #e8dcc7;
+  --beige-dim: rgba(216, 199, 174, 0.14);
+  --line: rgba(243, 239, 232, 0.13);
+  --line-strong: rgba(243, 239, 232, 0.32);
+  --blue: var(--beige);
+  --blue-soft: var(--beige-soft);
+  --blue-dim: var(--beige-dim);
   --font-display: 'Unbounded', 'Manrope', system-ui, sans-serif;
   --font-body: 'Manrope', system-ui, -apple-system, sans-serif;
   --font-serif: 'Cormorant', Georgia, 'Times New Roman', serif;
@@ -162,10 +165,10 @@ body {
   margin: 0;
   background-color: var(--bg);
   background-image:
-    radial-gradient(900px 500px at 85% -5%, rgba(92, 109, 255, 0.16), transparent 65%),
-    radial-gradient(700px 500px at 0% 40%, rgba(92, 109, 255, 0.08), transparent 70%),
-    linear-gradient(to right, rgba(244, 242, 252, 0.035) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(244, 242, 252, 0.035) 1px, transparent 1px);
+    radial-gradient(900px 500px at 85% -5%, rgba(216, 199, 174, 0.13), transparent 65%),
+    radial-gradient(700px 500px at 0% 40%, rgba(216, 199, 174, 0.06), transparent 70%),
+    linear-gradient(to right, rgba(243, 239, 232, 0.03) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(243, 239, 232, 0.03) 1px, transparent 1px);
   background-size: auto, auto, 40px 40px, 40px 40px;
   background-attachment: fixed;
   color: var(--text);
@@ -269,7 +272,7 @@ h1, h2, h3 {
   right: 0;
   z-index: 40;
   padding-bottom: 14px;
-  background: linear-gradient(to bottom, rgba(9, 9, 20, 0.55), rgba(9, 9, 20, 0.22) 62%, rgba(9, 9, 20, 0));
+  background: linear-gradient(to bottom, rgba(12, 11, 14, 0.62), rgba(12, 11, 14, 0.26) 62%, rgba(12, 11, 14, 0));
   backdrop-filter: blur(16px) saturate(130%);
   -webkit-backdrop-filter: blur(16px) saturate(130%);
   -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 14px), transparent 100%);
@@ -716,7 +719,7 @@ h1, h2, h3 {
   height: 7px;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 3px rgba(92, 109, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(216, 199, 174, 0.24);
   animation: status-pulse 2.2s ease-in-out infinite;
 }
 
@@ -819,7 +822,7 @@ h1, h2, h3 {
   line-height: 1;
   letter-spacing: -0.06em;
   color: transparent;
-  -webkit-text-stroke: 1.5px rgba(92, 109, 255, 0.28);
+  -webkit-text-stroke: 1.5px rgba(216, 199, 174, 0.26);
   pointer-events: none;
   user-select: none;
 }
@@ -926,7 +929,7 @@ h1, h2, h3 {
   }
 
   .service-row:hover .service-main p {
-    color: rgba(9, 9, 20, 0.78);
+    color: rgba(12, 11, 14, 0.78);
   }
 
   .service-row:hover .service-num {
@@ -935,8 +938,8 @@ h1, h2, h3 {
 
   .service-row:hover .tags span {
     background: transparent;
-    border-color: rgba(9, 9, 20, 0.4);
-    color: rgba(9, 9, 20, 0.8);
+    border-color: rgba(12, 11, 14, 0.42);
+    color: rgba(12, 11, 14, 0.8);
   }
 }
 
@@ -989,9 +992,9 @@ h1, h2, h3 {
   display: flex;
   justify-content: space-between;
   padding-bottom: 18px;
-  border-bottom: 1px solid rgba(9, 9, 20, 0.35);
+  border-bottom: 1px solid rgba(12, 11, 14, 0.35);
   font-size: 12px;
-  color: rgba(9, 9, 20, 0.72);
+  color: rgba(12, 11, 14, 0.72);
 }
 
 .manifesto-text {
@@ -1019,7 +1022,7 @@ h1, h2, h3 {
   gap: 12px;
   margin-top: clamp(36px, 4vw, 56px);
   font-size: 12px;
-  color: rgba(9, 9, 20, 0.72);
+  color: rgba(12, 11, 14, 0.72);
 }
 
 .manifesto-mark {
@@ -1136,7 +1139,7 @@ h1, h2, h3 {
 .plate-screen {
   padding: 18px;
   background:
-    radial-gradient(circle at 82% 8%, rgba(92, 109, 255, 0.22), transparent 45%),
+    radial-gradient(circle at 82% 8%, rgba(216, 199, 174, 0.24), transparent 45%),
     #0c0c1b;
 }
 
@@ -1404,7 +1407,7 @@ h1, h2, h3 {
   height: 7px;
   border-radius: 50%;
   background: var(--blue);
-  box-shadow: 0 0 0 3px rgba(92, 109, 255, 0.22);
+  box-shadow: 0 0 0 3px rgba(216, 199, 174, 0.24);
   animation: status-pulse 2.2s ease-in-out infinite;
 }
 
