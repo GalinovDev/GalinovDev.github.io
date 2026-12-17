@@ -82,7 +82,7 @@ window.addEventListener("keydown", (e) => {
 
 /* появление блоков при прокрутке, с мягким стаггером внутри группы */
 const revealItems = document.querySelectorAll(".reveal");
-revealItems.forEach((item, index) => {
+revealItems.forEach((item) => {
   const prev = item.previousElementSibling;
   if (prev && prev.classList.contains("reveal")) {
     const prevDelay = parseFloat(prev.dataset.stagger || "0") || 0;
@@ -91,6 +91,45 @@ revealItems.forEach((item, index) => {
     item.style.setProperty("--reveal-delay", delay + "ms");
   }
 });
+
+/* разбивка заголовков на слова: каждое слово выезжает из-под маски */
+const splitItems = document.querySelectorAll("[data-split]");
+splitItems.forEach((el) => {
+  const walk = (node, delayRef) => {
+    const kids = Array.from(node.childNodes);
+    kids.forEach((child) => {
+      if (child.nodeType === Node.TEXT_NODE) {
+        const text = child.textContent;
+        if (!text.trim()) {
+          child.textContent = text.replace(/\s+/g, " ");
+          return;
+        }
+        const frag = document.createDocumentFragment();
+        text.split(/(\s+)/).forEach((part) => {
+          if (!part) return;
+          if (!part.trim()) {
+            frag.appendChild(document.createTextNode(" "));
+            return;
+          }
+          const word = document.createElement("span");
+          word.className = "word";
+          const inner = document.createElement("span");
+          inner.className = "word-inner";
+          inner.textContent = part;
+          inner.style.setProperty("--word-delay", delayRef.i * 55 + "ms");
+          delayRef.i += 1;
+          word.appendChild(inner);
+          frag.appendChild(word);
+        });
+        child.replaceWith(frag);
+      } else if (child.nodeType === Node.ELEMENT_NODE) {
+        walk(child, delayRef);
+      }
+    });
+  };
+  if (!reduceMotion) walk(el, { i: 0 });
+});
+
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -107,6 +146,44 @@ if ("IntersectionObserver" in window) {
 } else {
   revealItems.forEach((item) => item.classList.add("visible"));
 }
+
+/* заголовки без класса reveal тоже должны проигрываться при входе в экран */
+if ("IntersectionObserver" in window && !reduceMotion) {
+  const splitObserver = new IntersectionObserver(
+    (entries) => {
+      entries.forEach((entry) => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add("visible");
+          splitObserver.unobserve(entry.target);
+        }
+      });
+    },
+    { threshold: 0.25 }
+  );
+  splitItems.forEach((item) => splitObserver.observe(item));
+}
+
+/* лёгкий параллакс фоновых надписей */
+(() => {
+  const layers = document.querySelectorAll(".section-ghost, .works-bg");
+  if (!layers.length || reduceMotion) return;
+  let raf = 0;
+  const paint = () => {
+    raf = 0;
+    const vh = window.innerHeight;
+    layers.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.bottom < -200 || r.top > vh + 200) return;
+      const progress = (r.top + r.height / 2 - vh / 2) / vh;
+      el.style.translate = `0 ${(progress * -46).toFixed(1)}px`;
+    });
+  };
+  window.addEventListener("scroll", () => {
+    if (raf) return;
+    raf = requestAnimationFrame(paint);
+  }, { passive: true });
+  paint();
+})();
 
 /* счётчики в строке фактов: считаем от нуля до значения при появлении */
 (() => {

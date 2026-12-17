@@ -880,6 +880,45 @@ h1, h2, h3 {
   font-weight: 600;
 }
 
+.section-head h2 em,
+.about-copy h2 em,
+.contact-copy h2 em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 600;
+  font-size: 1.12em;
+  line-height: 0.85;
+  letter-spacing: -0.02em;
+  color: var(--blue-soft);
+}
+
+/* разбивка заголовков на слова для появления при прокрутке */
+[data-split] .word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding-bottom: 0.08em;
+  margin-bottom: -0.08em;
+}
+
+[data-split] .word-inner {
+  display: inline-block;
+  transform: translateY(110%) rotate(4deg);
+  opacity: 0;
+  transition:
+    transform 0.75s cubic-bezier(0.22, 0.8, 0.25, 1),
+    opacity 0.5s ease;
+  transition-delay: var(--word-delay, 0ms);
+  will-change: transform;
+}
+
+[data-split].visible .word-inner,
+[data-split] .word-inner.visible,
+.reveal.visible [data-split] .word-inner {
+  transform: none;
+  opacity: 1;
+}
+
 .section-head p {
   max-width: 52ch;
   margin-top: 18px;
@@ -1039,6 +1078,7 @@ h1, h2, h3 {
   font-size: 1.15em;
   line-height: 0.85;
   letter-spacing: -0.02em;
+  color: #2a2416;
 }
 
 .manifesto-foot {
@@ -1794,6 +1834,11 @@ body.legal-page {
   .reveal {
     opacity: 1;
     transform: none;
+  }
+
+  [data-split] .word-inner {
+    transform: none;
+    opacity: 1;
   }
 
   .ticker-track {
