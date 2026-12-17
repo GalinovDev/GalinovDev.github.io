@@ -80,8 +80,17 @@ window.addEventListener("keydown", (e) => {
   if (e.key === "Escape") closeMenu();
 });
 
-/* появление блоков при прокрутке */
+/* появление блоков при прокрутке, с мягким стаггером внутри группы */
 const revealItems = document.querySelectorAll(".reveal");
+revealItems.forEach((item, index) => {
+  const prev = item.previousElementSibling;
+  if (prev && prev.classList.contains("reveal")) {
+    const prevDelay = parseFloat(prev.dataset.stagger || "0") || 0;
+    const delay = Math.min(prevDelay + 70, 420);
+    item.dataset.stagger = String(delay);
+    item.style.setProperty("--reveal-delay", delay + "ms");
+  }
+});
 if ("IntersectionObserver" in window) {
   const observer = new IntersectionObserver(
     (entries) => {
@@ -98,6 +107,230 @@ if ("IntersectionObserver" in window) {
 } else {
   revealItems.forEach((item) => item.classList.add("visible"));
 }
+
+/* счётчики в строке фактов: считаем от нуля до значения при появлении */
+(() => {
+  const counters = document.querySelectorAll("[data-count]");
+  if (!counters.length) return;
+  const run = (el) => {
+    const target = parseInt(el.dataset.count, 10);
+    if (!Number.isFinite(target)) return;
+    if (reduceMotion) { el.textContent = String(target); return; }
+    const duration = 900;
+    const start = performance.now();
+    const tick = (now) => {
+      const p = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - p, 3);
+      el.textContent = String(Math.round(target * eased));
+      if (p < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  };
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (e.isIntersecting) {
+          run(e.target);
+          io.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.6 });
+    counters.forEach((c) => io.observe(c));
+  } else {
+    counters.forEach(run);
+  }
+})();
+
+/* 3D-наклон карточек за курсором */
+(() => {
+  if (reduceMotion || !window.matchMedia("(hover: hover)").matches) return;
+  document.querySelectorAll("[data-tilt]").forEach((el) => {
+    let raf = 0;
+    let tx = 0;
+    let ty = 0;
+    const apply = () => {
+      raf = 0;
+      el.style.transform = `perspective(900px) rotateX(${ty.toFixed(2)}deg) rotateY(${tx.toFixed(2)}deg)`;
+    };
+    const onMove = (e) => {
+      const r = el.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      tx = px * 9;
+      ty = -py * 9;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    const onLeave = () => {
+      tx = 0;
+      ty = 0;
+      if (!raf) raf = requestAnimationFrame(apply);
+    };
+    el.addEventListener("pointermove", onMove);
+    el.addEventListener("pointerleave", onLeave);
+  });
+})();
+
+/* ---------- 3D-модель в карточке hero ---------- */
+(() => {
+  const canvas = document.getElementById("heroModel");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) return;
+
+  const R = 1;
+  const LAT = 9;
+  const LON = 14;
+  const pts = [];
+
+  // вершины-точки сферы + линии широт и долгот
+  const rotate = (x, y, z, ax, ay) => {
+    const cosY = Math.cos(ay); const sinY = Math.sin(ay);
+    const x1 = x * cosY + z * sinY;
+    const z1 = -x * sinY + z * cosY;
+    const cosX = Math.cos(ax); const sinX = Math.sin(ax);
+    const y1 = y * cosX - z1 * sinX;
+    const z2 = y * sinX + z1 * cosX;
+    return [x1, y1, z2];
+  };
+
+  const lines = [];
+  for (let la = 1; la < LAT; la += 1) {
+    const phi = (la / LAT) * Math.PI - Math.PI / 2;
+    const r = Math.cos(phi);
+    const y = Math.sin(phi);
+    let prev = null;
+    for (let lo = 0; lo <= 48; lo += 1) {
+      const th = (lo / 48) * Math.PI * 2;
+      const p = [r * Math.cos(th), y, r * Math.sin(th)];
+      if (prev) lines.push([prev, p, la % 3 === 0 ? 0.75 : 0.32]);
+      prev = p;
+    }
+  }
+  for (let lo = 0; lo < LON; lo += 1) {
+    const th = (lo / LON) * Math.PI * 2;
+    const cx = Math.cos(th);
+    const cz = Math.sin(th);
+    let prev = null;
+    for (let la = 0; la <= 32; la += 1) {
+      const phi = (la / 32) * Math.PI - Math.PI / 2;
+      const p = [Math.cos(phi) * cx, Math.sin(phi), Math.cos(phi) * cz];
+      if (prev) lines.push([prev, p, lo % 3 === 0 ? 0.6 : 0.26]);
+      prev = p;
+    }
+  }
+  // «орбита» — кольцо вокруг сферы
+  let orbPrev = null;
+  for (let i = 0; i <= 64; i += 1) {
+    const a = (i / 64) * Math.PI * 2;
+    const p = [Math.cos(a) * 1.35, Math.sin(a) * 0.22, Math.sin(a) * 0.55];
+    if (orbPrev) lines.push([orbPrev, p, 0.9]);
+    orbPrev = p;
+  }
+
+  let W = 1; let H = 1; let dpr = 1;
+  const dMax = 2;
+  let angX = 0.5; let angY = 0;
+  let targetX = 0.5; let targetY = 0;
+  let raf = 0; let last = 0; let visible = true;
+
+  const measure = () => {
+    const r = canvas.getBoundingClientRect();
+    W = Math.max(1, r.width);
+    H = Math.max(1, r.height);
+    dpr = Math.min(window.devicePixelRatio || 1, dMax);
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+
+  const draw = () => {
+    ctx.clearRect(0, 0, W, H);
+    const cx = W / 2;
+    const cy = H / 2;
+    const scale = Math.min(W, H) * 0.36;
+    const FOV = 4;
+
+    ctx.lineWidth = 1;
+    for (let i = 0; i < lines.length; i += 1) {
+      const [a, b, alpha] = lines[i];
+      const pa = rotate(a[0], a[1], a[2], angX, angY);
+      const pb = rotate(b[0], b[1], b[2], angX, angY);
+      const za = pa[2]; const zb = pb[2];
+      const depth = (za + zb) / 2;
+      const pa2 = FOV / (FOV - za);
+      const pb2 = FOV / (FOV - zb);
+      const ax = cx + pa[0] * pa2 * scale;
+      const ay = cy + pa[1] * pa2 * scale;
+      const bx = cx + pb[0] * pb2 * scale;
+      const by = cy + pb[1] * pb2 * scale;
+      const fade = Math.max(0.08, Math.min(1, (depth + 1) / 2));
+      ctx.strokeStyle = `rgba(216, 199, 174, ${(alpha * fade * 0.85).toFixed(3)})`;
+      ctx.beginPath();
+      ctx.moveTo(ax, ay);
+      ctx.lineTo(bx, by);
+      ctx.stroke();
+    }
+
+    // точка на орбите
+    const t = angY * 1.6;
+    const op = rotate(Math.cos(t) * 1.35, Math.sin(t) * 0.22, Math.sin(t) * 0.55, angX, angY);
+    const op2 = FOV / (FOV - op[2]);
+    const ox = cx + op[0] * op2 * scale;
+    const oy = cy + op[1] * op2 * scale;
+    ctx.fillStyle = "rgba(216, 199, 174, 0.95)";
+    ctx.beginPath();
+    ctx.arc(ox, oy, 2.4, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "rgba(216, 199, 174, 0.25)";
+    ctx.beginPath();
+    ctx.arc(ox, oy, 6, 0, Math.PI * 2);
+    ctx.fill();
+  };
+
+  const tick = (now) => {
+    if (!last) last = now;
+    if (visible && now - last >= 33) {
+      const dt = Math.min(now - last, 100) / 1000;
+      last = now;
+      angY += dt * 0.55;
+      angX += (targetX - angX) * Math.min(1, dt * 3);
+      draw();
+    }
+    raf = requestAnimationFrame(tick);
+  };
+
+  measure();
+  draw();
+  window.addEventListener("resize", () => {
+    measure();
+    draw();
+  }, { passive: true });
+
+  if (reduceMotion) return;
+
+  if (window.matchMedia("(hover: hover)").matches) {
+    window.addEventListener("pointermove", (e) => {
+      targetX = 0.5 + (e.clientY / window.innerHeight - 0.5) * 0.9;
+    }, { passive: true });
+  }
+
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach((e) => { visible = e.isIntersecting; });
+    }, { threshold: 0.05 });
+    io.observe(canvas);
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) {
+      if (raf) cancelAnimationFrame(raf);
+      raf = 0;
+    } else if (!raf) {
+      last = 0;
+      raf = requestAnimationFrame(tick);
+    }
+  });
+  raf = requestAnimationFrame(tick);
+})();
 
 document.getElementById("year").textContent = new Date().getFullYear();
 

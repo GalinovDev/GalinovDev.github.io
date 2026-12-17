@@ -336,9 +336,9 @@ h1, h2, h3 {
 .header-tg {
   display: inline-flex;
   align-items: center;
-  padding: 10px 18px;
+  padding: 10px 20px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 999px;
   background: rgba(18, 18, 34, 0.6);
   font-family: var(--font-mono);
   font-size: 12.5px;
@@ -356,9 +356,9 @@ h1, h2, h3 {
   display: none;
   align-items: center;
   gap: 10px;
-  padding: 10px 14px;
+  padding: 10px 16px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 999px;
   background: transparent;
   color: var(--text);
   font-family: var(--font-mono);
@@ -422,6 +422,7 @@ h1, h2, h3 {
   padding: 28px 32px 32px;
   background: var(--surface);
   border-left: 1px solid var(--line-strong);
+  border-radius: 28px 0 0 28px;
   transform: translateX(100%);
   transition: transform 0.25s cubic-bezier(0.22, 0.7, 0.25, 1);
 }
@@ -573,9 +574,9 @@ h1, h2, h3 {
   align-items: center;
   justify-content: center;
   gap: 8px;
-  padding: 15px 26px;
+  padding: 15px 28px;
   border: 1px solid var(--line-strong);
-  border-radius: 4px;
+  border-radius: 999px;
   font-family: var(--font-mono);
   font-size: 13.5px;
   line-height: 1;
@@ -642,8 +643,32 @@ h1, h2, h3 {
 .hero-card {
   position: relative;
   border: 1px solid var(--line-strong);
+  border-radius: 28px;
   background: linear-gradient(160deg, var(--surface-2), var(--surface));
   box-shadow: 12px 12px 0 var(--blue-dim);
+  overflow: hidden;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.35s cubic-bezier(0.22, 0.7, 0.25, 1), box-shadow 0.35s ease;
+}
+
+.hero-card:hover {
+  box-shadow: 16px 16px 0 var(--blue-dim);
+}
+
+.card-visual {
+  position: relative;
+  height: 190px;
+  border-bottom: 1px solid var(--line-strong);
+  background:
+    radial-gradient(circle at 50% 45%, rgba(216, 199, 174, 0.1), transparent 62%),
+    #0e0d12;
+}
+
+.card-visual canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 .card-bar {
@@ -914,7 +939,7 @@ h1, h2, h3 {
 .tags span {
   padding: 5px 9px;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--surface-2);
   font-size: 11px;
   color: var(--muted);
@@ -924,6 +949,7 @@ h1, h2, h3 {
   .service-row:hover {
     background: var(--blue);
     color: var(--bg);
+    border-radius: 20px;
     padding-left: 18px;
     padding-right: 18px;
   }
@@ -1100,7 +1126,7 @@ h1, h2, h3 {
   margin-top: 20px;
   padding: 6px 10px;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--surface-2);
   font-size: 11.5px;
   color: var(--muted);
@@ -1115,8 +1141,10 @@ h1, h2, h3 {
 
 .work-plate {
   border: 1px solid var(--line-strong);
+  border-radius: 24px;
   background: var(--surface);
   box-shadow: 12px 12px 0 var(--blue-dim);
+  overflow: hidden;
   transform: rotate(1deg);
   transition: transform 0.3s cubic-bezier(0.22, 0.7, 0.25, 1), box-shadow 0.3s ease;
 }
@@ -1287,7 +1315,7 @@ h1, h2, h3 {
 .stack span {
   padding: 7px 12px;
   border: 1px solid var(--line-strong);
-  border-radius: 3px;
+  border-radius: 10px;
   background: var(--surface-2);
   font-size: 12px;
 }
@@ -1327,6 +1355,7 @@ h1, h2, h3 {
 .terms-card {
   padding: 24px;
   border: 1px solid var(--line-strong);
+  border-radius: 22px;
   background: var(--surface-2);
   box-shadow: 8px 8px 0 var(--blue-dim);
 }
@@ -1360,6 +1389,7 @@ h1, h2, h3 {
   padding: clamp(32px, 5vw, 72px);
   background: var(--surface-2);
   border: 1px solid var(--line-strong);
+  border-radius: 32px;
   box-shadow: 14px 14px 0 var(--blue-dim);
 }
 
@@ -1500,13 +1530,26 @@ h1, h2, h3 {
 /* ---------- reveal ---------- */
 .reveal {
   opacity: 0;
-  transform: translateY(18px);
-  transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.22, 0.7, 0.25, 1);
+  transform: translateY(26px);
+  transition:
+    opacity 0.7s ease,
+    transform 0.7s cubic-bezier(0.22, 0.7, 0.25, 1);
+  transition-delay: var(--reveal-delay, 0ms);
 }
 
 .reveal.visible {
   opacity: 1;
   transform: none;
+}
+
+/* карточка-модель: лёгкое покачивание в покое */
+.hero-card {
+  animation: card-float 7s ease-in-out infinite;
+}
+
+@keyframes card-float {
+  0%, 100% { translate: 0 0; }
+  50% { translate: 0 -6px; }
 }
 
 /* ---------- legal pages ---------- */
@@ -1571,6 +1614,7 @@ body.legal-page {
 .legal-card {
   padding: clamp(22px, 4vw, 44px);
   border: 1px solid var(--line-strong);
+  border-radius: 28px;
   background: var(--surface);
   box-shadow: 8px 8px 0 var(--blue-dim);
 }

@@ -12,7 +12,7 @@
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23d8c7ae'/%3E%3Crect x='14' y='26' width='36' height='12' fill='%23090914'/%3E%3C/svg%3E" />
   <link rel="preload" href="fonts/xn7gYHE41ni1AdIRggOxSuXd.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="fonts/Yq6W-LOTXCb04q32xlpwv8ZfrxE.woff2" as="font" type="font/woff2" crossorigin />
-  <link rel="stylesheet" href="styles.css?v=20261217b2" />
+  <link rel="stylesheet" href="styles.css?v=20261218a" />
   <noscript><style>.reveal{opacity:1;transform:none}</style></noscript>
   <script type="application/ld+json">
   {
@@ -100,10 +100,13 @@
           </div>
         </div>
 
-        <aside class="hero-card reveal" aria-label="Коротко обо мне">
+        <aside class="hero-card reveal" data-tilt aria-label="Коротко обо мне">
           <div class="card-bar mono">
             <span>карточка исполнителя</span>
             <span>01 / 01</span>
+          </div>
+          <div class="card-visual">
+            <canvas id="heroModel" aria-hidden="true"></canvas>
           </div>
           <dl class="card-rows">
             <div><dt class="mono">имя</dt><dd>Даниил Галинов</dd></div>
@@ -121,9 +124,9 @@
 
       <div class="container">
         <dl class="hero-facts reveal">
-          <div><dt>17 лет</dt><dd>возраст</dd></div>
-          <div><dt>3+ года</dt><dd>в веб-разработке</dd></div>
-          <div><dt>от 7 дней</dt><dd>срок под ключ</dd></div>
+          <div><dt><span data-count="17">17</span> лет</dt><dd>возраст</dd></div>
+          <div><dt><span data-count="3">3</span>+ года</dt><dd>в веб-разработке</dd></div>
+          <div><dt>от <span data-count="7">7</span> дней</dt><dd>срок под ключ</dd></div>
           <div><dt>в течение дня</dt><dd>ответ на сообщение</dd></div>
         </dl>
       </div>
@@ -263,7 +266,7 @@
               <a class="btn btn-ghost" href="https://t.me/GalinovDev" target="_blank" rel="noopener">как я его веду</a>
             </div>
           </div>
-          <div class="work-plate" aria-hidden="true">
+          <div class="work-plate" data-tilt aria-hidden="true">
             <div class="plate-bar mono"><span>dagalin.org</span><span>drupal 11</span></div>
             <div class="plate-screen">
               <div class="screen-top">
@@ -362,6 +365,6 @@
     </div>
   </footer>
 
-  <script src="script.js?v=20261217b1"></script>
+  <script src="script.js?v=20261218a"></script>
 </body>
 </html>
