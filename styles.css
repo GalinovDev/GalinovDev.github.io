@@ -205,7 +205,7 @@ body.menu-open { overflow: hidden; }
 
 .hero-title {
   font-family: var(--serif); font-weight: 500;
-  font-size: clamp(58px, 12.4vw, 196px); line-height: .88; letter-spacing: -.035em;
+  font-size: clamp(56px, 11vw, 176px); line-height: .88; letter-spacing: -.035em;
   display: flex; flex-direction: column;
 }
 .hero-title .line { display: block; overflow: hidden; padding-bottom: .06em; }
@@ -216,7 +216,7 @@ body.menu-open { overflow: hidden; }
 .js .hero-title.is-in .line:nth-child(3) > span { transition-delay: .24s; }
 .hero-title em { font-weight: 400; }
 .hero-title .accent { color: var(--beige); }
-.line--indent { padding-left: 12vw; }
+.line--indent { padding-left: 5vw; }
 .line--right { text-align: right; }
 .hero-mark {
   display: inline-block; font-family: var(--sans); font-size: .32em; color: var(--beige);
