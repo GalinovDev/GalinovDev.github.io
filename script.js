@@ -112,18 +112,37 @@
     counters.forEach(c => cio.observe(c));
   }
 
-  /* header, progress, ticker, steps, manifesto — one rAF loop */
+  /* header, progress, ticker, steps, manifesto — one rAF-throttled scroll pass */
+  const progress = $(".scroll-progress");
   const header = $("#header");
   const ticker = $("[data-ticker]");
   const steps = $("[data-steps]");
   const stepItems = steps ? $$(".step", steps) : [];
   let lastY = window.scrollY, tickerX = 0, tickerDir = -1, ticking = false;
+  let docMax = 1, scrubN = -1;
+
+  const measure = () => { docMax = doc.scrollHeight - window.innerHeight; };
+  measure();
+  if ("ResizeObserver" in window) new ResizeObserver(measure).observe(document.body);
+  window.addEventListener("resize", measure);
 
   const onScroll = () => {
     const sy = window.scrollY;
-    const max = doc.scrollHeight - window.innerHeight;
-    doc.style.setProperty("--p", max > 0 ? (sy / max).toFixed(4) : 0);
+    const vh = window.innerHeight;
 
+    /* reads first */
+    const stepsRect = steps ? steps.getBoundingClientRect() : null;
+    let scrubK = -1;
+    if (scrubWords.length && !reduce) {
+      const r = scrub.getBoundingClientRect();
+      scrubK = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
+    }
+
+    /* writes after */
+    if (progress) {
+      const p = docMax > 0 ? Math.min(1, Math.max(0, sy / docMax)) : 0;
+      progress.style.transform = `scaleX(${p.toFixed(4)})`;
+    }
     if (header) {
       header.classList.toggle("is-scrolled", sy > 20);
       const down = sy > lastY;
@@ -132,18 +151,19 @@
     if (sy !== lastY) tickerDir = sy > lastY ? -1 : 1;
     lastY = sy;
 
-    const vh = window.innerHeight;
-    if (steps) {
-      const r = steps.getBoundingClientRect();
-      const k = Math.min(1, Math.max(0, (vh * 0.75 - r.top) / (r.height + vh * 0.2)));
+    if (stepsRect) {
+      const k = Math.min(1, Math.max(0, (vh * 0.75 - stepsRect.top) / (stepsRect.height + vh * 0.2)));
       steps.style.setProperty("--sp", k.toFixed(3));
       stepItems.forEach((s, i) => s.classList.toggle("is-active", k >= i / stepItems.length + 0.02));
     }
-    if (scrubWords.length && !reduce) {
-      const r = scrub.getBoundingClientRect();
-      const k = Math.min(1, Math.max(0, (vh * 0.85 - r.top) / (r.height + vh * 0.35)));
-      const n = Math.round(k * scrubWords.length);
-      scrubWords.forEach((w, i) => w.classList.toggle("on", i < n));
+    if (scrubK >= 0) {
+      const n = Math.round(scrubK * scrubWords.length);
+      if (n > scrubN) {
+        for (let i = Math.max(0, scrubN); i < n; i++) scrubWords[i].classList.add("on");
+      } else if (n < scrubN) {
+        for (let i = n; i < scrubN; i++) scrubWords[i].classList.remove("on");
+      }
+      scrubN = n;
     }
     ticking = false;
   };
@@ -154,13 +174,23 @@
 
   if (ticker && !reduce) {
     let half = ticker.scrollWidth / 2;
-    window.addEventListener("resize", () => { half = ticker.scrollWidth / 2; });
-    let speed = 0.6;
-    const loop = () => {
-      tickerX += speed * tickerDir;
-      if (tickerX <= -half) tickerX += half;
-      if (tickerX > 0) tickerX -= half;
-      ticker.style.transform = `translate3d(${tickerX}px,0,0)`;
+    const remeasure = () => { half = ticker.scrollWidth / 2; };
+    window.addEventListener("resize", remeasure);
+    if (document.fonts && document.fonts.ready) document.fonts.ready.then(remeasure);
+    let visible = true;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(entries => { visible = entries[0].isIntersecting; }, { rootMargin: "80px" }).observe(ticker);
+    }
+    let last = 0;
+    const loop = t => {
+      const dt = last ? Math.min(64, t - last) : 16.67;
+      last = t;
+      if (visible) {
+        tickerX += 0.6 * (dt / 16.67) * tickerDir;
+        if (tickerX <= -half) tickerX += half;
+        if (tickerX > 0) tickerX -= half;
+        ticker.style.transform = `translate3d(${tickerX.toFixed(2)}px,0,0)`;
+      }
       requestAnimationFrame(loop);
     };
     requestAnimationFrame(loop);
@@ -212,27 +242,38 @@
 
   if (!finePointer || reduce) return;
 
-  /* spotlight follows pointer */
+  /* custom cursor + spotlight — one shared rAF loop, idle once settled */
+  const cursor = $(".cursor");
+  const spotlight = $(".spotlight");
+  if (cursor) document.body.classList.add("has-cursor");
+  const dot = cursor ? $(".cursor-dot", cursor) : null;
+  const ring = cursor ? $(".cursor-ring", cursor) : null;
+  let mx = innerWidth * 0.7, my = innerHeight * 0.2;
+  let rx = mx, ry = my, sx = mx, sy = my;
+  let pointerLoop = false;
+  const pointerTick = () => {
+    rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
+    sx += (mx - sx) * 0.09; sy += (my - sy) * 0.09;
+    if (dot) dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
+    if (ring) ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
+    if (spotlight) spotlight.style.transform = `translate3d(${sx.toFixed(1)}px,${sy.toFixed(1)}px,0)`;
+    const settled = Math.abs(mx - rx) < 0.15 && Math.abs(my - ry) < 0.15
+      && Math.abs(mx - sx) < 0.5 && Math.abs(my - sy) < 0.5;
+    if (settled) { pointerLoop = false; return; }
+    requestAnimationFrame(pointerTick);
+  };
+  const wakePointer = () => {
+    if (!pointerLoop) { pointerLoop = true; requestAnimationFrame(pointerTick); }
+  };
+
   window.addEventListener("pointermove", e => {
-    doc.style.setProperty("--mx", e.clientX + "px");
-    doc.style.setProperty("--my", e.clientY + "px");
+    mx = e.clientX; my = e.clientY;
+    if (cursor) cursor.classList.remove("is-hidden");
+    wakePointer();
   }, { passive: true });
 
-  /* custom cursor */
-  const cursor = $(".cursor");
   if (cursor) {
-    document.body.classList.add("has-cursor");
-    const dot = $(".cursor-dot", cursor), ring = $(".cursor-ring", cursor);
-    let mx = innerWidth / 2, my = innerHeight / 2, rx = mx, ry = my;
-    window.addEventListener("pointermove", e => { mx = e.clientX; my = e.clientY; cursor.classList.remove("is-hidden"); }, { passive: true });
     document.addEventListener("pointerleave", () => cursor.classList.add("is-hidden"));
-    const loop = () => {
-      rx += (mx - rx) * 0.18; ry += (my - ry) * 0.18;
-      dot.style.transform = `translate3d(${mx}px,${my}px,0)`;
-      ring.style.transform = `translate3d(${rx}px,${ry}px,0)`;
-      requestAnimationFrame(loop);
-    };
-    requestAnimationFrame(loop);
     document.addEventListener("pointerover", e => {
       cursor.classList.toggle("is-hover", !!e.target.closest("a, button, .service, [data-tilt]"));
     });
@@ -240,12 +281,15 @@
 
   /* magnetic buttons */
   $$("[data-magnetic]").forEach(el => {
+    let r = null;
+    el.addEventListener("pointerenter", () => { r = el.getBoundingClientRect(); });
     el.addEventListener("pointermove", e => {
-      const r = el.getBoundingClientRect();
+      if (!r) r = el.getBoundingClientRect();
       const x = e.clientX - r.left - r.width / 2, y = e.clientY - r.top - r.height / 2;
       el.style.transform = `translate(${x * 0.22}px, ${y * 0.3}px)`;
     });
     el.addEventListener("pointerleave", () => {
+      r = null;
       el.style.transition = "transform .6s cubic-bezier(.22,1,.36,1)";
       el.style.transform = "";
       setTimeout(() => { el.style.transition = ""; }, 600);
@@ -255,8 +299,10 @@
   /* tilt card */
   $$("[data-tilt]").forEach(wrap => {
     const plate = wrap.firstElementChild;
+    let r = null;
+    wrap.addEventListener("pointerenter", () => { r = wrap.getBoundingClientRect(); });
     wrap.addEventListener("pointermove", e => {
-      const r = wrap.getBoundingClientRect();
+      if (!r) r = wrap.getBoundingClientRect();
       const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
       plate.style.setProperty("--ry", ((px - 0.5) * 10).toFixed(2) + "deg");
       plate.style.setProperty("--rx", ((0.5 - py) * 8).toFixed(2) + "deg");
@@ -264,6 +310,7 @@
       plate.style.setProperty("--gy", (py * 100).toFixed(1) + "%");
     });
     wrap.addEventListener("pointerleave", () => {
+      r = null;
       plate.style.setProperty("--rx", "0deg");
       plate.style.setProperty("--ry", "0deg");
     });
